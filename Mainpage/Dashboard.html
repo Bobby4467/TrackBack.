@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trackback - Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/dashboardstyles.css" />
+    <link rel="icon" href="./images/favicon.ico" type="image/x-icon" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+      defer
+    ></script>
+    <style>
+      /* Existing styles remain unchanged */
+      .dashboard-container {
+        width: 95%;
+        max-width: 1300px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: linear-gradient(
+          145deg,
+          rgba(30, 30, 30, 0.85),
+          rgba(10, 10, 10, 0.75)
+        );
+        backdrop-filter: blur(12px);
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25),
+          inset 0 1px 2px rgba(255, 255, 255, 0.08);
+        position: relative;
+        overflow: hidden;
+        transition: all 1s ease-in-out;
+        margin-top: 60px;
+      }
+
+      .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+      }
+      .dashboard-header h1 {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #ffffff;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+        letter-spacing: 0.5px;
+      }
+      .tab-bar {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        overflow-x: auto;
+        padding: 0.5rem 0;
+      }
+      .tab-btn {
+        padding: 0.8rem 1.8rem;
+        font-size: 0.95rem;
+        font-weight: 500;
+        border-radius: 10px;
+        background: rgba(60, 60, 60, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        cursor: pointer;
+        transition: all 1s ease-in-out;
+        position: relative;
+        overflow: hidden;
+      }
+      .tab-btn::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: width 0.5s ease, height 0.5s ease;
+      }
+      .tab-btn:hover::after,
+      .tab-btn.active::after {
+        width: 200%;
+        height: 200%;
+      }
+      .tab-btn.active,
+      .tab-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        box-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+        transform: translateY(-1px);
+      }
+      .tab-content {
+        display: none;
+        opacity: 0;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+        transform: translateY(15px);
+      }
+      .tab-content.active {
+        display: block;
+        opacity: 1;
+        transform: translateY(0);
+        animation: fadeIn 0.5s ease-in-out;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(15px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .overview-grid,
+      .items-list,
+      .claims-list,
+      .stats-grid,
+      .reviews-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.2rem;
+      }
+      .reviews-list {
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 1.5rem;
+        padding: 0.5rem;
+      }
+      .overview-card,
+      .item-card,
+      .claim-card,
+      .stat-card,
+      .review-card {
+        padding: 1.5rem;
+        background: rgba(70, 70, 70, 0.3);
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+      .review-card {
+        display: flex;
+        flex-direction: column;
+        min-height: 300px;
+        max-width: 400px;
+        margin: 0 auto;
+      }
+      .review-card .actions {
+        margin-top: auto;
+        justify-content: space-between;
+      }
+      .overview-card:hover,
+      .item-card:hover,
+      .claim-card:hover,
+      .stat-card:hover,
+      .review-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3),
+          0 0 12px rgba(255, 255, 255, 0.2);
+      }
+      .overview-card h3,
+      .item-card h3,
+      .claim-card h3,
+      .stat-card h3,
+      .review-card h3 {
+        font-size: 1.25rem;
+        margin-bottom: 0.8rem;
+        color: #ffffff;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      }
+      .overview-card p,
+      .item-card p,
+      .claim-card p,
+      .stat-card p,
+      .review-card p {
+        font-size: 0.9rem;
+        margin: 0.6rem 0;
+        color: #e0e0e0;
+      }
+      .item-card p.verification-detail,
+      .claim-card p.verification-detail,
+      .overlay-content p.verification-detail {
+        font-weight: 600;
+        color: #00ff00;
+        background: rgba(0, 255, 0, 0.1);
+        padding: 0.3rem 0.6rem;
+        border-radius: 6px;
+        border: 1px solid rgba(0, 255, 0, 0.3);
+      }
+      .item-card.lost {
+        border-left: 4px solid #ff6666;
+      }
+      .item-card.found {
+        border-left: 4px solid #66ff66;
+      }
+      .item-card.dropped-off {
+        border-left: 4px solid #ffff66;
+      }
+      .profile-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 1rem;
+      }
+      .profile-card {
+        padding: 1.8rem;
+        background: rgba(80, 80, 80, 0.35);
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        width: 100%;
+        max-width: 550px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      }
+      .profile-pic {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-bottom: 1rem;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+      }
+      .profile-form,
+      .claim-form,
+      .password-form,
+      .edit-form,
+      .edit-review-form {
+        display: none;
+        flex-direction: column;
+        gap: 1rem;
+        width: 100%;
+        max-width: 400px;
+        margin-top: 1.2rem;
+        background: rgba(50, 50, 50, 0.5);
+        padding: 1.2rem;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .profile-form.active,
+      .claim-form.active,
+      .password-form.active,
+      .edit-form.active,
+      .edit-review-form.active {
+        display: flex;
+      }
+      .profile-form input,
+      .claim-form input,
+      .claim-form textarea,
+      .password-form input,
+      .edit-form input,
+      .edit-form textarea,
+      .edit-review-form input,
+      .edit-review-form textarea {
+        padding: 0.8rem;
+        border-radius: 10px;
+        background: rgba(35, 35, 35, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #ffffff;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
+      }
+      .profile-form input:focus,
+      .claim-form input:focus,
+      .claim-form textarea:focus,
+      .password-form input:focus,
+      .edit-form input:focus,
+      .edit-form textarea:focus,
+      .edit-review-form input:focus,
+      .edit-review-form textarea:focus {
+        box-shadow: 0 0 10px rgba(0, 123, 255, 0.7);
+        border-color: rgba(0, 123, 255, 0.9);
+      }
+      .edit-form label,
+      .edit-review-form label {
+        color: #e0e0e0;
+        font-size: 0.85rem;
+        margin-bottom: 0.3rem;
+        font-weight: 500;
+      }
+      .edit-form .file-preview,
+      .profile-form .file-preview,
+      .edit-review-form .file-preview {
+        max-width: 80px;
+        max-height: 80px;
+        margin-top: 0.5rem;
+        border-radius: 6px;
+        display: none;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      .item-card .actions,
+      .claim-card .actions,
+      .profile-card .actions,
+      .review-card .actions {
+        display: flex;
+        gap: 0.8rem;
+        margin-top: 1rem;
+        flex-wrap: wrap;
+      }
+      .glass-button {
+        padding: 0.7rem 1.4rem;
+        font-size: 0.9rem;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #ffffff;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-width: 90px;
+      }
+      .glass-button:hover {
+        background: rgba(255, 255, 255, 0.2);
+        box-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+        transform: scale(1.03);
+      }
+      .approve-btn {
+        background: rgba(0, 255, 0, 0.2);
+        border: 1px solid rgba(0, 255, 0, 0.5);
+      }
+      .approve-btn:hover {
+        background: rgba(0, 255, 0, 0.4);
+        box-shadow: 0 0 12px rgba(0, 255, 0, 0.6);
+      }
+      .reject-btn {
+        background: rgba(255, 0, 0, 0.2);
+        border: 1px solid rgba(255, 0, 0, 0.5);
+      }
+      .reject-btn:hover {
+        background: rgba(255, 0, 0, 0.4);
+        box-shadow: 0 0 12px rgba(255, 0, 0, 0.6);
+      }
+      .stat-card .value {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: #00ff00;
+        text-shadow: 0 1px 3px rgba(0, 255, 0, 0.3);
+      }
+      .update-log {
+        margin-top: 1.2rem;
+        padding: 1rem;
+        background: rgba(40, 40, 40, 0.5);
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .update-log h4 {
+        font-size: 1.1rem;
+        margin-bottom: 0.6rem;
+      }
+      .update-log ul {
+        list-style: none;
+        padding-left: 1rem;
+      }
+      .update-log li {
+        font-size: 0.85rem;
+        margin: 0.4rem 0;
+        position: relative;
+      }
+      .update-log li::before {
+        content: "•";
+        color: #00ff00;
+        position: absolute;
+        left: -1rem;
+      }
+      .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        justify-content: center;
+        align-items: center;
+        z-index: 2000;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+      .overlay.active {
+        display: flex;
+        opacity: 1;
+      }
+      .overlay-content {
+        background: rgba(40, 40, 40, 0.95);
+        padding: 2rem;
+        border-radius: 12px;
+        max-width: auto;
+        width: 90%;
+        max-height: 90%;
+        overflow-y: auto;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      }
+      .overlay-content img {
+        max-width: 200px;
+        height: auto;
+        display: block;
+        margin: 1rem auto;
+        border-radius: 8px;
+      }
+      .fas {
+        margin: 5px;
+      }
+      .close-btn {
+        float: right;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #fff;
+        transition: color 0.3s ease;
+      }
+      .overlay-content h2 {
+        color: #fff;
+        margin-bottom: 1rem;
+      }
+      .overlay-content p {
+        color: #e0e0e0;
+        margin: 0.5rem 0;
+        line-height: 1.5;
+      }
+      @media (min-width: 769px) {
+        .nav-link i {
+          display: none;
+        }
+        .nav-link {
+          padding: 0.5rem 1rem;
+          font-size: 1rem;
+        }
+        .nav-link[data-tab="overview"],
+        .nav-link[data-tab="profile"],
+        .nav-link[data-tab="items"],
+        .nav-link[data-tab="claims"],
+        .nav-link[data-tab="stats"],
+        .nav-link[data-tab="reviews"] {
+          display: none;
+        }
+      }
+      @media (max-width: 768px) {
+        .nav-link i {
+          margin-right: 0.5rem;
+        }
+        .reviews-list {
+          grid-template-columns: 1fr;
+        }
+        .review-card {
+          max-width: 100%;
+          min-height: auto;
+        }
+      }
+      .items-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 400px));
+        gap: 1.2rem;
+        justify-content: center;
+      }
+      .update-image-btn {
+        padding: 0.7rem 1.4rem;
+        font-size: 0.9rem;
+      }
+      @media (max-width: 768px) {
+        .dashboard-container {
+          padding: 1.2rem;
+          margin: 1rem auto;
+          margin-top: 20%;
+        }
+        .dashboard-header h1 {
+          font-size: 1.6rem;
+        }
+        .tab-bar {
+          display: none;
+        }
+        .navbar {
+          padding: 0.7rem 1rem;
+        }
+        .navbar-toggler {
+          display: block;
+          z-index: 1200;
+        }
+        .nav-menu {
+          display: none;
+          position: fixed;
+          top: 0;
+          right: -100%;
+          width: 75%;
+          max-width: 300px;
+          height: 100vh;
+          flex-direction: column;
+          gap: 0.8rem;
+          padding: 3rem 1.2rem 1.5rem;
+          background: rgba(20, 20, 20, 0.98);
+          backdrop-filter: blur(15px);
+          transition: right 0.3s ease-in-out;
+          z-index: 1100;
+          overflow-y: auto;
+        }
+        .nav-menu.active {
+          display: flex;
+          right: 0;
+        }
+        .nav-list {
+          flex-direction: column;
+          width: 100%;
+          gap: 0.6rem;
+        }
+        .nav-link {
+          display: block;
+          padding: 0.9rem 1.2rem;
+          font-size: 1rem;
+          border-radius: 8px;
+          background: rgba(255, 255, 255, 0.05);
+          margin: 0.4rem 0;
+          text-align: left;
+        }
+        .nav-link.active {
+          background: rgba(255, 255, 255, 0.2);
+        }
+        .overview-grid,
+        .items-list,
+        .claims-list,
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+        .glass-button {
+          padding: 0.65rem 1.2rem;
+          font-size: 0.85rem;
+          min-width: 100px;
+        }
+        .logo {
+          width: 45px;
+          height: 45px;
+        }
+        .navbar-brand-link {
+          font-size: 1.3rem;
+        }
+      }
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        padding: 1rem 1.5rem;
+        background: rgba(255, 50, 50, 0.9);
+        color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        z-index: 3000;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+      .toast.success {
+        background: rgba(50, 255, 50, 0.9);
+      }
+      .toast.show {
+        opacity: 1;
+      }
+      #refresh-btn {
+        background-color: #06a306c5;
+      }
+      /* Custom Scrollbar Styles */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.1);
+        border-radius: 10px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 10px;
+        transition: background 0.3s ease;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.5);
+      }
+      /* For Firefox */
+      html {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.3) rgba(0, 0, 0, 0.1);
+      }
+      /* New style for claims counter */
+      #claims-counter {
+        color: #f70505;
+        font-weight: bolder;
+
+        padding: 2px;
+        border-radius: 10px;
+        font-size: 1rem;
+        margin-left: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="main-content">
+      <nav class="navbar glassmorphic">
+        <div class="navbar-brand">
+          <img
+            src="./images/trackbacknoname.png"
+            alt="Trackback Logo"
+            class="logo"
+            loading="lazy"
+          />
+          <a href="./index.html" class="navbar-brand-link">Trackback</a>
+        </div>
+        <button
+          class="navbar-toggler glass-button"
+          id="navbar-toggle"
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >
+          ☰
+        </button>
+        <div class="nav-menu" id="nav-menu">
+          <ul class="nav-list">
+            <li>
+              <a href="./index.html" class="nav-link glass-button"
+                ><i class="fas fa-home"></i> Home</a
+              >
+            </li>
+            <li>
+              <a href="./Dashboard.html" class="nav-link glass-button"
+                ><i class="fas fa-tachometer-alt"></i> Dashboard</a
+              >
+            </li>
+            <li>
+              <a href="#" class="nav-link glass-button" data-tab="overview"
+                ><i class="fas fa-globe"></i> Overview</a
+              >
+            </li>
+            <li>
+              <a href="#" class="nav-link glass-button" data-tab="profile"
+                ><i class="fas fa-user"></i> Profile</a
+              >
+            </li>
+            <li>
+              <a href="#" class="nav-link glass-button" data-tab="items"
+                ><i class="fas fa-box"></i> My Items</a
+              >
+            </li>
+            <li>
+              <a href="#" class="nav-link glass-button" data-tab="claims"
+                ><i class="fas fa-handshake"></i> Claims</a
+              >
+            </li>
+            <li>
+              <a href="#" class="nav-link glass-button" data-tab="stats"
+                ><i class="fas fa-chart-bar"></i> Stats</a
+              >
+            </li>
+            <li>
+              <a href="#" class="nav-link glass-button" data-tab="reviews"
+                ><i class="fas fa-star"></i> Reviews</a
+              >
+            </li>
+            <li>
+              <a href="#" class="nav-link glass-button" id="signout-btn"
+                ><i class="fas fa-sign-out-alt"></i> Sign Out</a
+              >
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="dashboard-container glassmorphic">
+        <div class="dashboard-header">
+          <h1>Your Dashboard</h1>
+          <button class="glass-button" id="refresh-btn">
+            <i class="fas fa-sync-alt"></i> Refresh
+          </button>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="overview">
+            <i class="fas fa-globe"></i> Overview
+          </button>
+          <button class="tab-btn" data-tab="profile">
+            <i class="fas fa-user"></i> Profile
+          </button>
+          <button class="tab-btn" data-tab="items">
+            <i class="fas fa-box"></i> My Items
+          </button>
+          <button class="tab-btn" data-tab="claims">
+            <i class="fas fa-handshake"></i> Claims
+            <span id="claims-counter"></span>
+          </button>
+          <button class="tab-btn" data-tab="stats">
+            <i class="fas fa-chart-bar"></i> Stats
+          </button>
+          <button class="tab-btn" data-tab="reviews">
+            <i class="fas fa-star"></i> Reviews
+          </button>
+        </div>
+
+        <div class="tab-content active" id="overview-tab">
+          <h2>Dashboard Overview</h2>
+          <div class="overview-grid">
+            <div class="overview-card">
+              <h3>Welcome, <span id="overview-name"></span></h3>
+              <p>Items Posted: <span id="overview-items"></span></p>
+              <p>Pending Claims: <span id="overview-claims"></span></p>
+              <p>Reviews Posted: <span id="overview-reviews"></span></p>
+            </div>
+            <div class="overview-card update-log">
+              <h3>TrackBack v 1.02 Updates</h3>
+              <div class="update-log">
+                <h4>March 07, 2025</h4>
+                <ul>
+                  <li>Revamped Claim system, and Tweaked the Dashboard</li>
+                  <li>Added ability to login with github and discord</li>
+                  <li>
+                    Now lets users browse lost/found items without logging in
+                  </li>
+                  <li>Other general responsiveness and UI changes tweaks</li>
+                  <li>Added Privacy layer for contact info</li>
+                  <li>Enhanced Alerts & notifications</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="profile-tab">
+          <h2>Profile Settings</h2>
+          <div class="profile-section">
+            <div class="profile-card glassmorphic">
+              <img
+                id="profile-pic"
+                class="profile-pic"
+                src="https://placehold.co/100x100"
+                alt="Profile Picture"
+              />
+              <h3 id="profile-name"></h3>
+              <p>Email: <span id="profile-email"></span></p>
+              <p>Mobile: <span id="profile-mobile"></span></p>
+              <div class="actions">
+                <button class="glass-button" id="edit-profile-btn">
+                  <i class="fas fa-edit"></i> Edit Profile
+                </button>
+                <button class="glass-button" id="edit-password-btn">
+                  <i class="fas fa-key"></i> Change Password
+                </button>
+                <button class="glass-button" id="update-pic-btn">
+                  <i class="fas fa-camera"></i> Update Picture
+                </button>
+              </div>
+            </div>
+            <form id="profile-form" class="profile-form">
+              <label>Name</label>
+              <input type="text" name="name" placeholder="Full Name" required />
+              <label>Email (Read-only)</label>
+              <input
+                type="email"
+                name="email"
+                placeholder="Email"
+                required
+                disabled
+              />
+              <label>Mobile</label>
+              <input
+                type="tel"
+                name="mobile"
+                placeholder="Mobile (e.g., +1234567890)"
+                pattern="^\+?[1-9]\d{9,11}$"
+                maxlength="12"
+                required
+              />
+              <label>Profile Picture</label>
+              <input
+                type="file"
+                name="profilePic"
+                id="profile-pic-upload"
+                accept="image/*"
+              />
+              <img
+                id="profile-pic-preview"
+                class="file-preview"
+                alt="Preview"
+              />
+              <div class="actions">
+                <button type="submit" class="glass-button">
+                  <i class="fas fa-save"></i> Save
+                </button>
+                <button type="button" class="glass-button" id="cancel-edit">
+                  <i class="fas fa-times"></i> Cancel
+                </button>
+              </div>
+            </form>
+            <form id="password-form" class="password-form">
+              <label>Current Password</label>
+              <input
+                type="password"
+                name="currentPassword"
+                placeholder="Current Password"
+                required
+              />
+              <label>New Password</label>
+              <input
+                type="password"
+                name="newPassword"
+                placeholder="New Password"
+                required
+              />
+              <label>Confirm New Password</label>
+              <input
+                type="password"
+                name="confirmPassword"
+                placeholder="Confirm New Password"
+                required
+              />
+              <div class="actions">
+                <button type="submit" class="glass-button">
+                  <i class="fas fa-save"></i> Update Password
+                </button>
+                <button type="button" class="glass-button" id="cancel-password">
+                  <i class="fas fa-times"></i> Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="tab-content" id="items-tab">
+          <h2>Your Posted Items</h2>
+          <div class="items-list" id="items-list"></div>
+        </div>
+
+        <div class="tab-content" id="claims-tab">
+          <h2>Your Claims</h2>
+          <div class="claims-list" id="claims-list"></div>
+        </div>
+
+        <div class="tab-content" id="stats-tab">
+          <h2>Your Statistics</h2>
+          <div class="stats-grid" id="stats-grid"></div>
+        </div>
+
+        <div class="tab-content" id="reviews-tab">
+          <h2>Your Reviews</h2>
+          <div class="reviews-list" id="reviews-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlays -->
+    <div class="overlay" id="item-view-overlay">
+      <div class="overlay-content glassmorphic">
+        <span class="close-btn" onclick="closeOverlay('item-view-overlay')"
+          >✕</span
+        >
+        <h2>Item Details</h2>
+        <div id="item-details"></div>
+      </div>
+    </div>
+
+    <div class="overlay" id="claim-view-overlay">
+      <div class="overlay-content glassmorphic">
+        <span class="close-btn" onclick="closeOverlay('claim-view-overlay')"
+          >✕</span
+        >
+        <h2>Claim Details</h2>
+        <div id="claim-details"></div>
+        <div class="actions" id="claim-actions" style="display: none">
+          <button class="glass-button approve-btn" id="overlay-approve-btn">
+            <i class="fas fa-check"></i> Approve
+          </button>
+          <button class="glass-button reject-btn" id="overlay-reject-btn">
+            <i class="fas fa-times"></i> Reject
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="warning-overlay">
+      <div class="overlay-content glassmorphic">
+        <span class="close-btn" onclick="closeOverlay('warning-overlay')"
+          >✕</span
+        >
+        <h2>Warning: Approving Claim</h2>
+        <p>
+          By approving this claim, your mobile number will be shared with the
+          claimant for contact purposes. Please ensure the verification detail
+          matches your expectations to avoid sharing your contact information
+          with the wrong person.
+        </p>
+        <p><strong>Item:</strong> <span id="warning-item"></span></p>
+        <p>
+          <strong>Claimant Message:</strong> <span id="warning-message"></span>
+        </p>
+        <p class="verification-detail">
+          <strong>Verification Detail:</strong>
+          <span id="warning-verification"></span>
+        </p>
+        <p><strong>Your Mobile:</strong> <span id="warning-mobile"></span></p>
+        <div id="manual-mobile-input" style="display: none">
+          <label>Enter Mobile Number (required if not set):</label>
+          <input
+            type="tel"
+            id="manual-mobile"
+            placeholder="e.g., +1234567890"
+            pattern="^\+?[1-9]\d{9,11}$"
+            maxlength="12"
+            required
+          />
+        </div>
+        <div class="actions">
+          <button class="glass-button approve-btn" id="confirm-approve-btn">
+            <i class="fas fa-check"></i> Confirm Approval
+          </button>
+          <button
+            class="glass-button"
+            onclick="closeOverlay('warning-overlay')"
+          >
+            <i class="fas fa-times"></i> Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="overlay" id="contact-details-overlay">
+      <div class="overlay-content glassmorphic">
+        <span
+          class="close-btn"
+          onclick="closeOverlay('contact-details-overlay')"
+          >✕</span
+        >
+        <h2>Contact Details</h2>
+        <div id="contact-details"></div>
+      </div>
+    </div>
+    <div class="loading-overlay" id="loading-overlay">
+      <div class="glassmorphic">Loading...</div>
+    </div>
+
+    <script>
+      // Define overlay functions globally to fix close button issue
+      function openOverlay(id) {
+        const overlay = document.getElementById(id);
+        if (overlay) {
+          overlay.classList.add("active");
+          document
+            .querySelector(".main-content")
+            .classList.add("overlay-active");
+        }
+      }
+
+      function closeOverlay(id) {
+        const overlay = document.getElementById(id);
+        if (overlay) {
+          overlay.classList.remove("active");
+          document
+            .querySelector(".main-content")
+            .classList.remove("overlay-active");
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        const supabase = window.supabase.createClient(
+          "https://hdvdxicbichqwymujdqd.supabase.co",
+          "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkdmR4aWNiaWNocXd5bXVqZHFkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDA3Nzk1MjksImV4cCI6MjA1NjM1NTUyOX0.agczTbEt4P949b1299_iD6JaPZvJG1-83ORC7GaUmPg",
+          { auth: { persistSession: true } }
+        );
+
+        let user = {};
+        let items = [];
+        let claims = [];
+        let reviews = [];
+
+        async function fetchItems() {
+          const { data, error } = await supabase.from("items").select("*");
+          if (error) {
+            console.error("Fetch items failed:", error.message);
+            showToast("Failed to load items: " + error.message);
+            return [];
+          }
+          return data || [];
+        }
+
+        async function fetchTestimonials() {
+          const { data, error } = await supabase
+            .from("testimonials")
+            .select("*");
+          if (error) {
+            console.error("Fetch testimonials failed:", error.message);
+            showToast("Failed to load testimonials: " + error.message);
+            return [];
+          }
+          return data || [];
+        }
+
+        async function fetchUser() {
+          const {
+            data: { user: authUser },
+            error: userError,
+          } = await supabase.auth.getUser();
+          if (userError || !authUser) {
+            console.error("Fetch auth user failed:", userError?.message);
+            showToast(
+              "Failed to load user: " + (userError?.message || "Unknown error")
+            );
+            return null;
+          }
+          const { data, error } = await supabase
+            .from("users")
+            .select("*")
+            .eq("id", authUser.id)
+            .single();
+          if (error) {
+            console.error("Fetch user failed:", error.message);
+            return { email: authUser.email, id: authUser.id };
+          }
+          return data || { email: authUser.email, id: authUser.id };
+        }
+
+        async function fetchClaims() {
+          const { data, error } = await supabase.from("claims").select("*");
+          if (error) {
+            console.error("Fetch claims failed:", error.message);
+            showToast("Failed to load claims: " + error.message);
+            return [];
+          }
+          return data || [];
+        }
+
+        async function uploadImage(file, itemId, bucket = "item-images") {
+          if (file.size > 2 * 1024 * 1024)
+            throw new Error("Image must be under 2MB");
+          const filePath = `${itemId}/${Date.now()}_${file.name}`;
+          const { error } = await supabase.storage
+            .from(bucket)
+            .upload(filePath, file, { cacheControl: "3600", upsert: false });
+          if (error) {
+            console.error("Upload error:", error.message);
+            throw error;
+          }
+          const { data } = supabase.storage.from(bucket).getPublicUrl(filePath);
+          return data.publicUrl;
+        }
+
+        function showToast(message, isSuccess = false) {
+          const toast = document.createElement("div");
+          toast.className = `toast ${isSuccess ? "success" : ""}`;
+          toast.textContent = message;
+          document.body.appendChild(toast);
+          setTimeout(() => toast.classList.add("show"), 10);
+          setTimeout(() => {
+            toast.classList.remove("show");
+            setTimeout(() => toast.remove(), 300);
+          }, 3000);
+        }
+
+        const formatDateTime = (date) =>
+          new Intl.DateTimeFormat("en-US", {
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+          }).format(new Date(date));
+
+        async function initializeDashboard() {
+          const loadingOverlay = document.getElementById("loading-overlay");
+          if (!loadingOverlay) return;
+
+          loadingOverlay.classList.add("active");
+          try {
+            const { data: session } = await supabase.auth.getSession();
+            if (!session.session) {
+              window.location.href = "/SignIn.html";
+              return;
+            }
+
+            user = await fetchUser();
+            if (!user) {
+              window.location.href = "/SignIn.html";
+              return;
+            }
+
+            items = await fetchItems();
+            claims = await fetchClaims();
+            reviews = await fetchTestimonials();
+
+            setupUI();
+            await renderAllSections();
+          } catch (error) {
+            console.error("Error initializing dashboard:", error.message);
+            showToast("Dashboard load failed: " + error.message);
+          } finally {
+            loadingOverlay.classList.remove("active");
+          }
+        }
+
+        function setupUI() {
+          const navbarToggle = document.getElementById("navbar-toggle");
+          const navMenu = document.getElementById("nav-menu");
+          if (navbarToggle && navMenu) {
+            navbarToggle.addEventListener("click", () => {
+              const isExpanded = navMenu.classList.toggle("active");
+              navbarToggle.textContent = isExpanded ? "✕" : "☰";
+              navbarToggle.setAttribute("aria-expanded", isExpanded);
+            });
+          }
+
+          const signoutBtn = document.getElementById("signout-btn");
+          if (signoutBtn) {
+            signoutBtn.addEventListener("click", async (e) => {
+              e.preventDefault();
+              try {
+                const { error } = await supabase.auth.signOut();
+                if (error) throw error;
+                window.location.href = "/SignIn.html";
+                showToast("Signed out successfully!", true);
+              } catch (error) {
+                console.error("Sign out failed:", error.message);
+                showToast("Failed to sign out: " + error.message);
+              }
+            });
+          }
+
+          const tabs = document.querySelectorAll(
+            ".tab-btn, .nav-link[data-tab]"
+          );
+          const contents = document.querySelectorAll(".tab-content");
+          function switchTab(tabId) {
+            tabs.forEach((t) => t.classList.remove("active"));
+            contents.forEach((c) => c.classList.remove("active"));
+            const activeTab = document.querySelector(`[data-tab="${tabId}"]`);
+            if (activeTab) activeTab.classList.add("active");
+            const tabContent = document.getElementById(`${tabId}-tab`);
+            if (tabContent) tabContent.classList.add("active");
+            if (window.innerWidth <= 768 && navMenu)
+              navMenu.classList.remove("active");
+            navbarToggle.textContent = "☰";
+            navbarToggle.setAttribute("aria-expanded", "false");
+          }
+
+          tabs.forEach((tab) => {
+            const tabId = tab.dataset.tab;
+            if (tabId) tab.addEventListener("click", () => switchTab(tabId));
+          });
+
+          const refreshBtn = document.getElementById("refresh-btn");
+          if (refreshBtn) {
+            refreshBtn.addEventListener("click", async () => {
+              const loadingOverlay = document.getElementById("loading-overlay");
+              if (loadingOverlay) loadingOverlay.classList.add("active");
+              try {
+                items = await fetchItems();
+                claims = await fetchClaims();
+                reviews = await fetchTestimonials();
+                await renderAllSections();
+                showToast("Dashboard refreshed successfully!", true);
+              } catch (error) {
+                console.error("Refresh failed:", error.message);
+                showToast("Failed to refresh dashboard: " + error.message);
+              } finally {
+                if (loadingOverlay) loadingOverlay.classList.remove("active");
+              }
+            });
+          }
+        }
+
+        async function renderAllSections() {
+          updateOverview();
+          await Promise.all([
+            renderItems(),
+            renderClaims(),
+            renderStats(),
+            renderReviews(),
+            updateProfileDisplay(),
+            setupProfileForms(),
+          ]);
+        }
+
+        function updateOverview() {
+          const overviewName = document.getElementById("overview-name");
+          const overviewItems = document.getElementById("overview-items");
+          const overviewClaims = document.getElementById("overview-claims");
+          const overviewReviews = document.getElementById("overview-reviews");
+          const overviewGrid = document.querySelector(".overview-grid");
+          const claimsCounter = document.getElementById("claims-counter");
+
+          if (overviewName) overviewName.textContent = user.name || "User";
+          if (overviewItems)
+            overviewItems.textContent = items.filter(
+              (i) => i.user_id === user.id
+            ).length;
+          if (overviewClaims)
+            overviewClaims.textContent = claims.filter(
+              (c) => c.owner_id === user.id && c.status === "pending"
+            ).length;
+          if (overviewReviews)
+            overviewReviews.textContent = reviews.filter(
+              (r) => r.user_id === user.id
+            ).length;
+
+          // Add yellow alert for approved claims where user is claimant
+          const approvedClaims = claims.filter(
+            (claim) =>
+              claim.claimant_id === user.id &&
+              claim.status === "approved" &&
+              claim.owner_mobile
+          );
+          if (approvedClaims.length > 0 && overviewGrid) {
+            const alertDiv = document.createElement("div");
+            alertDiv.className = "overview-card";
+            alertDiv.style.borderLeft = "4px solid #ffff66"; // Yellow alert
+            alertDiv.style.cursor = "pointer";
+            alertDiv.innerHTML = approvedClaims
+              .map((claim) => {
+                const item = items.find((i) => i.id === claim.item_id);
+                return `
+                  <h3>Claim Approved!</h3>
+                  <p>Your claim was approved by ${
+                    item?.posted_by || "the poster"
+                  }! They shared their contact number.</p>
+                  <button class="glass-button view-contact-btn" data-claim-id="${
+                    claim.id
+                  }">
+                    <i class="fas fa-phone"></i> View Contact
+                  </button>
+                `;
+              })
+              .join("");
+            overviewGrid.appendChild(alertDiv);
+
+            alertDiv.querySelectorAll(".view-contact-btn").forEach((btn) => {
+              btn.addEventListener("click", (e) => {
+                const claimId =
+                  e.target.dataset.claimId ||
+                  e.target.parentElement.dataset.claimId;
+                const claim = claims.find((c) => c.id === parseInt(claimId));
+                const item = items.find((i) => i.id === claim.item_id);
+                if (claim && item) {
+                  const contactDetails =
+                    document.getElementById("contact-details");
+                  contactDetails.innerHTML = `
+                    <p><strong>Owner's Contact Number:</strong> ${
+                      claim.owner_mobile
+                    }</p>
+                    <p><strong>Item:</strong> ${item.item}</p>
+                    <p><strong>Type:</strong> ${
+                      item.type === "lost" ? "Lost" : "Found"
+                    }</p>
+                    <p><strong>Posted By:</strong> ${
+                      item.posted_by || "Anonymous"
+                    }</p>
+                    <p><strong>Location:</strong> ${item.location}</p>
+                    ${
+                      item.found_at
+                        ? `<p><strong>Found At:</strong> ${item.found_at}</p>`
+                        : ""
+                    }
+                    <p><strong>Time:</strong> ${formatDateTime(item.time)}</p>
+                    <p><strong>Description:</strong> ${
+                      item.description || "N/A"
+                    }</p>
+                    <p class="verification-detail"><strong>Verification Detail:</strong> ${
+                      item.verification_detail || "N/A"
+                    }</p>
+                    <img src="${
+                      item.image || "https://placehold.co/150"
+                    }" alt="${
+                    item.item
+                  }" style="max-width: 100%; border-radius: 8px; margin-top: 1rem;" />
+                  `;
+                  openOverlay("contact-details-overlay");
+                }
+              });
+            });
+          }
+
+          // Add red alert for new claim requests on user's items
+          const pendingClaims = claims.filter(
+            (claim) => claim.owner_id === user.id && claim.status === "pending"
+          );
+          if (pendingClaims.length > 0 && overviewGrid) {
+            const pendingDiv = document.createElement("div");
+            pendingDiv.className = "overview-card";
+            pendingDiv.style.borderLeft = "4px solid #ff6666"; // Red for pending
+            pendingDiv.innerHTML = `
+              <h3>New Claim Requests</h3>
+              <p>You have ${
+                pendingClaims.length
+              } new claim requests on your items.</p>
+              ${pendingClaims
+                .map((claim) => {
+                  const item = items.find((i) => i.id === claim.item_id);
+                  return `
+                    <p>Claim on "${item?.item || "Unknown"}" by ${
+                    claim.claimant_name || "Unknown"
+                  }</p>
+                    <button class="glass-button view-claim-btn" data-id="${
+                      claim.id
+                    }">
+                      <i class="fas fa-eye"></i> View Claim
+                    </button>
+                  `;
+                })
+                .join("")}
+            `;
+            overviewGrid.appendChild(pendingDiv);
+
+            pendingDiv.querySelectorAll(".view-claim-btn").forEach((btn) => {
+              btn.addEventListener("click", (e) => {
+                const id =
+                  e.target.dataset.id || e.target.parentElement.dataset.id;
+                const claim = claims.find((c) => c.id === parseInt(id));
+                const item = items.find((i) => i.id === claim.item_id);
+                if (claim && item) {
+                  const details = document.getElementById("claim-details");
+                  const actions = document.getElementById("claim-actions");
+                  details.innerHTML = `
+                    <p>Claim request by ${
+                      claim.claimant_name || "Unknown"
+                    } for your "${item.item}" on ${formatDateTime(
+                    claim.timestamp
+                  )}</p>
+                    <p><strong>Status:</strong> ${claim.status}</p>
+                    <p><strong>Owner:</strong> ${user.name || "You"}</p>
+                    <p><strong>Message:</strong> ${claim.message || "N/A"}</p>
+                    <p class="verification-detail"><strong>Verification Detail:</strong> ${
+                      item.verification_detail || "N/A"
+                    }</p>
+                    ${
+                      claim.status === "approved" && claim.owner_mobile
+                        ? `<p><strong>Contact Number:</strong> ${claim.owner_mobile}</p>`
+                        : ""
+                    }
+                    <img src="${
+                      item.image || "https://placehold.co/150"
+                    }" alt="${
+                    item.item
+                  }" style="max-width: 100%; border-radius: 8px; margin-top: 1rem;" />
+                  `;
+                  if (
+                    claim.owner_id === user.id &&
+                    claim.status === "pending"
+                  ) {
+                    actions.style.display = "flex";
+                    const approveBtn = document.getElementById(
+                      "overlay-approve-btn"
+                    );
+                    const rejectBtn =
+                      document.getElementById("overlay-reject-btn");
+                    approveBtn.dataset.id = claim.id;
+                    rejectBtn.dataset.id = claim.id;
+                  } else {
+                    actions.style.display = "none";
+                  }
+                  openOverlay("claim-view-overlay");
+                }
+              });
+            });
+          }
+
+          // Update claims counter
+          if (claimsCounter) {
+            claimsCounter.textContent =
+              pendingClaims.length > 0 ? `(${pendingClaims.length})` : "";
+          }
+        }
+
+        function updateProfileDisplay() {
+          const profileName = document.getElementById("profile-name");
+          const profileEmail = document.getElementById("profile-email");
+          const profileMobile = document.getElementById("profile-mobile");
+          const profilePic = document.getElementById("profile-pic");
+          const profileForm = document.getElementById("profile-form");
+
+          if (profileName) profileName.textContent = user.name || "User";
+          if (profileEmail) profileEmail.textContent = user.email || "N/A";
+          if (profileMobile) profileMobile.textContent = user.mobile || "N/A";
+          if (profilePic)
+            profilePic.src =
+              user.profile_pic_url || "https://placehold.co/100x100";
+          if (profileForm) {
+            profileForm.name.value = user.name || "";
+            profileForm.email.value = user.email || "";
+            profileForm.mobile.value = user.mobile || "";
+          }
+        }
+
+        function setupProfileForms() {
+          const profileForm = document.getElementById("profile-form");
+          const editProfileBtn = document.getElementById("edit-profile-btn");
+          const cancelEditBtn = document.getElementById("cancel-edit");
+          const passwordForm = document.getElementById("password-form");
+          const editPasswordBtn = document.getElementById("edit-password-btn");
+          const cancelPasswordBtn = document.getElementById("cancel-password");
+          const profilePicUpload =
+            document.getElementById("profile-pic-upload");
+          const profilePicPreview = document.getElementById(
+            "profile-pic-preview"
+          );
+          const updatePicBtn = document.getElementById("update-pic-btn");
+
+          if (editProfileBtn) {
+            editProfileBtn.addEventListener("click", () => {
+              profileForm.classList.add("active");
+              editProfileBtn.style.display = "none";
+              editPasswordBtn.style.display = "none";
+              updatePicBtn.style.display = "none";
+            });
+          }
+
+          if (cancelEditBtn) {
+            cancelEditBtn.addEventListener("click", () => {
+              profileForm.classList.remove("active");
+              editProfileBtn.style.display = "block";
+              editPasswordBtn.style.display = "block";
+              updatePicBtn.style.display = "block";
+              profilePicPreview.style.display = "none";
+              updateProfileDisplay();
+            });
+          }
+
+          if (profilePicUpload) {
+            profilePicUpload.addEventListener("change", async (e) => {
+              const file = e.target.files[0];
+              if (file) {
+                try {
+                  const imageUrl = await uploadImage(
+                    file,
+                    user.id,
+                    "profile-pics"
+                  );
+                  const { error } = await supabase
+                    .from("users")
+                    .update({ profile_pic_url: imageUrl })
+                    .eq("id", user.id);
+                  if (error) throw error;
+                  user.profile_pic_url = imageUrl;
+                  updateProfileDisplay();
+                  profilePicPreview.src = imageUrl;
+                  profilePicPreview.style.display = "block";
+                  showToast("Profile picture updated successfully!", true);
+                } catch (error) {
+                  console.error("Profile pic upload failed:", error.message);
+                  showToast(
+                    "Failed to update profile picture: " + error.message
+                  );
+                }
+              }
+            });
+          }
+
+          if (updatePicBtn) {
+            updatePicBtn.addEventListener("click", () =>
+              profilePicUpload.click()
+            );
+          }
+
+          if (profileForm) {
+            profileForm.addEventListener("submit", async (e) => {
+              e.preventDefault();
+              const formData = new FormData(profileForm);
+              const updatedUser = {
+                name: formData.get("name"),
+                mobile: formData.get("mobile"),
+                last_login: user.last_login || new Date().toISOString(),
+              };
+              const profilePicFile = formData.get("profilePic");
+              if (profilePicFile && profilePicFile.size > 0) {
+                try {
+                  updatedUser.profile_pic_url = await uploadImage(
+                    profilePicFile,
+                    user.id,
+                    "profile-pics"
+                  );
+                } catch (error) {
+                  console.error("Profile pic upload failed:", error.message);
+                  showToast(
+                    "Failed to update profile picture: " + error.message
+                  );
+                  return;
+                }
+              }
+              try {
+                const { error } = await supabase
+                  .from("users")
+                  .update(updatedUser)
+                  .eq("id", user.id);
+                if (error) throw error;
+                user = { ...user, ...updatedUser };
+                updateProfileDisplay();
+                profileForm.classList.remove("active");
+                editProfileBtn.style.display = "block";
+                editPasswordBtn.style.display = "block";
+                updatePicBtn.style.display = "block";
+                showToast("Profile updated successfully!", true);
+              } catch (error) {
+                console.error("Profile update failed:", error.message);
+                showToast("Failed to update profile: " + error.message);
+              }
+            });
+          }
+
+          if (editPasswordBtn) {
+            editPasswordBtn.addEventListener("click", () => {
+              passwordForm.classList.add("active");
+              editProfileBtn.style.display = "none";
+              editPasswordBtn.style.display = "none";
+              updatePicBtn.style.display = "none";
+            });
+          }
+
+          if (cancelPasswordBtn) {
+            cancelPasswordBtn.addEventListener("click", () => {
+              passwordForm.classList.remove("active");
+              editProfileBtn.style.display = "block";
+              editPasswordBtn.style.display = "block";
+              updatePicBtn.style.display = "block";
+              passwordForm.reset();
+            });
+          }
+
+          if (passwordForm) {
+            passwordForm.addEventListener("submit", async (e) => {
+              e.preventDefault();
+              const formData = new FormData(passwordForm);
+              const currentPassword = formData.get("currentPassword");
+              const newPassword = formData.get("newPassword");
+              const confirmPassword = formData.get("confirmPassword");
+
+              if (newPassword !== confirmPassword) {
+                showToast("New passwords do not match!");
+                return;
+              }
+              if (newPassword.length < 6) {
+                showToast("Password must be at least 6 characters long!");
+                return;
+              }
+
+              try {
+                const { error } = await supabase.auth.updateUser({
+                  password: newPassword,
+                });
+                if (error) throw error;
+                passwordForm.classList.remove("active");
+                editProfileBtn.style.display = "block";
+                editPasswordBtn.style.display = "block";
+                updatePicBtn.style.display = "block";
+                passwordForm.reset();
+                showToast("Password updated successfully!", true);
+              } catch (error) {
+                console.error("Password update failed:", error.message);
+                showToast("Failed to update password: " + error.message);
+              }
+            });
+          }
+        }
+
+        async function renderItems() {
+          const itemsList = document.getElementById("items-list");
+          if (!itemsList) return;
+          const userItems = items.filter((item) => item.user_id === user.id);
+
+          itemsList.innerHTML =
+            userItems.length > 0
+              ? userItems
+                  .map(
+                    (item) => `
+                    <div class="item-card ${
+                      item.is_dropped_off ? "dropped-off" : item.type
+                    }">
+                      <h3>${item.item}</h3>
+                      <img src="${
+                        item.image || "https://placehold.co/150"
+                      }" alt="${
+                      item.item
+                    }" style="max-width: 150px; max-height: 150px; border-radius: 8px; margin: 1rem auto; display: block;" />
+                      <p>Status: ${
+                        item.is_dropped_off
+                          ? "Dropped Off"
+                          : item.type === "lost"
+                          ? "Lost"
+                          : "Found"
+                      }</p>
+                      <p>Posted By: ${item.posted_by || "Anonymous"}</p>
+                      <p>Location: ${item.location}</p>
+                      ${
+                        item.found_at ? `<p>Found At: ${item.found_at}</p>` : ""
+                      }
+                      <p>Category: ${item.category}</p>
+                      <p>Time: ${formatDateTime(item.time)}</p>
+                      <p>Description: ${item.description || "N/A"}</p>
+                      <p class="verification-detail">Verification Detail: ${
+                        item.verification_detail || "N/A"
+                      }</p>
+                      <p>Mobile: ${item.mobile || "N/A"}</p>
+                      <div class="actions">
+                        <button class="glass-button edit-btn" data-index="${
+                          item.id
+                        }">
+                          <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="glass-button delete-btn" data-index="${
+                          item.id
+                        }">
+                          <i class="fas fa-trash"></i> Delete
+                        </button>
+                        <button class="glass-button share-btn" data-index="${
+                          item.id
+                        }">
+                          <i class="fas fa-share-alt"></i> Share
+                        </button>
+                        <button class="glass-button update-image-btn" data-index="${
+                          item.id
+                        }">
+                          <i class="fas fa-camera"></i> Update Image
+                        </button>
+                      </div>
+                      <form class="edit-form" id="edit-form-${item.id}">
+                        <label>Item Name</label>
+                        <input type="text" name="item" value="${
+                          item.item
+                        }" required />
+                        <label>Location</label>
+                        <input type="text" name="location" value="${
+                          item.location
+                        }" required />
+                        <label>Category</label>
+                        <input type="text" name="category" value="${
+                          item.category
+                        }" required />
+                        <label>Found At</label>
+                        <input type="text" name="found_at" value="${
+                          item.found_at || ""
+                        }" />
+                        <label>Description</label>
+                        <textarea name="description" maxlength="100">${
+                          item.description || ""
+                        }</textarea>
+                        <label>Verification Detail</label>
+                        <input type="text" name="verification_detail" value="${
+                          item.verification_detail || ""
+                        }" />
+                        <label>Mobile</label>
+                        <input type="tel" name="mobile" value="${
+                          item.mobile || ""
+                        }" pattern="^\+?[1-9]\d{9,11}$" maxlength="12" />
+                        <label>Update Image</label>
+                        <input type="file" name="image" id="edit-image-${
+                          item.id
+                        }" accept="image/*" />
+                        <img id="preview-${
+                          item.id
+                        }" class="file-preview" src="${
+                      item.image || "https://placehold.co/80x80"
+                    }" alt="Preview" style="display: ${
+                      item.image ? "block" : "none"
+                    };" />
+                        <button type="submit" class="glass-button">
+                          <i class="fas fa-save"></i> Save
+                        </button>
+                      </form>
+                    </div>
+                  `
+                  )
+                  .join("")
+              : "<p>You haven't posted any items yet.</p>";
+
+          document.querySelectorAll(".edit-btn").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              const id =
+                e.target.dataset.index || e.target.parentElement.dataset.index;
+              const editForm = document.getElementById(`edit-form-${id}`);
+              if (editForm) editForm.classList.toggle("active");
+            });
+          });
+
+          document.querySelectorAll(".delete-btn").forEach((btn) => {
+            btn.addEventListener("click", async (e) => {
+              const id =
+                e.target.dataset.index || e.target.parentElement.dataset.index;
+              if (confirm("Are you sure you want to delete this item?")) {
+                try {
+                  const { data, error } = await supabase
+                    .from("items")
+                    .delete()
+                    .eq("id", id)
+                    .eq("user_id", user.id)
+                    .select();
+                  if (error) throw error;
+                  console.log("Item deleted:", data);
+                  items = await fetchItems();
+                  await Promise.all([
+                    renderItems(),
+                    renderClaims(),
+                    renderStats(),
+                    updateOverview(),
+                  ]);
+                  showToast("Item deleted successfully!", true);
+                } catch (error) {
+                  console.error("Delete failed:", error.message);
+                  showToast("Failed to delete item: " + error.message);
+                }
+              }
+            });
+          });
+
+          document.querySelectorAll(".share-btn").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              const id =
+                e.target.dataset.index || e.target.parentElement.dataset.index;
+              const item = items.find((i) => i.id === parseInt(id));
+              const shareText = `Check out my ${item.type} item: ${
+                item.item
+              } at ${item.location}! ${item.description || ""}`;
+              if (navigator.share) {
+                navigator
+                  .share({
+                    title: "Trackback Item",
+                    text: shareText,
+                    url: window.location.href,
+                  })
+                  .catch((err) => console.error("Share failed:", err));
+              } else {
+                alert(shareText);
+              }
+            });
+          });
+
+          document.querySelectorAll(".update-image-btn").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              const id =
+                e.target.dataset.index || e.target.parentElement.dataset.index;
+              const editImageInput = document.getElementById(
+                `edit-image-${id}`
+              );
+              if (editImageInput) editImageInput.click();
+            });
+          });
+
+          document.querySelectorAll(".edit-form").forEach((form) => {
+            const id = form.id.split("-")[2];
+            const fileInput = document.getElementById(`edit-image-${id}`);
+            const previewImg = document.getElementById(`preview-${id}`);
+
+            if (fileInput) {
+              fileInput.addEventListener("change", async (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                  try {
+                    const imageUrl = await uploadImage(file, id);
+                    const { data, error } = await supabase
+                      .from("items")
+                      .update({ image: imageUrl })
+                      .eq("id", id)
+                      .eq("user_id", user.id)
+                      .select();
+                    if (error) throw error;
+                    console.log("Image updated:", data);
+                    previewImg.src = imageUrl;
+                    previewImg.style.display = "block";
+                    items = await fetchItems();
+                    await renderItems();
+                    showToast("Image updated successfully!", true);
+                  } catch (error) {
+                    console.error("Image update failed:", error.message);
+                    showToast("Failed to update image: " + error.message);
+                  }
+                }
+              });
+            }
+
+            form.addEventListener("submit", async (e) => {
+              e.preventDefault();
+              const formData = new FormData(form);
+              const updates = {
+                item: formData.get("item"),
+                location: formData.get("location"),
+                category: formData.get("category"),
+                found_at: formData.get("found_at") || null,
+                description: formData.get("description"),
+                verification_detail: formData.get("verification_detail"),
+                mobile: formData.get("mobile"),
+                time: formatDateTime(new Date()),
+              };
+              const newImage = formData.get("image");
+              if (newImage && newImage.size > 0) {
+                try {
+                  updates.image = await uploadImage(newImage, id);
+                } catch (error) {
+                  console.error("Image upload failed:", error.message);
+                  showToast("Failed to update image: " + error.message);
+                  return;
+                }
+              }
+              try {
+                const { data, error } = await supabase
+                  .from("items")
+                  .update(updates)
+                  .eq("id", id)
+                  .eq("user_id", user.id)
+                  .select();
+                if (error) throw error;
+                console.log("Item updated:", data);
+                form.classList.remove("active");
+                items = await fetchItems();
+                await Promise.all([renderItems(), updateOverview()]);
+                showToast("Item updated successfully!", true);
+              } catch (error) {
+                console.error("Update failed:", error.message);
+                showToast("Failed to update item: " + error.message);
+              }
+            });
+          });
+        }
+
+        async function renderClaims() {
+          const claimsList = document.getElementById("claims-list");
+          if (!claimsList) return;
+          const userClaims = claims.filter(
+            (claim) =>
+              claim.claimant_id === user.id || claim.owner_id === user.id
+          );
+
+          claimsList.innerHTML =
+            userClaims.length > 0
+              ? userClaims
+                  .map((claim) => {
+                    const item = items.find((i) => i.id === claim.item_id);
+                    return `
+                    <div class="claim-card">
+                      <h3>${item?.item || "Unknown Item"}</h3>
+                      <p>${
+                        claim.owner_id === user.id
+                          ? `Claim request by ${
+                              claim.claimant_name || "Unknown"
+                            } on ${formatDateTime(claim.timestamp)}`
+                          : `You claimed this item on ${formatDateTime(
+                              claim.timestamp
+                            )}`
+                      }</p>
+                      <p>Status: ${claim.status}</p>
+                      <p>Message: ${claim.message || "N/A"}</p>
+                      <p class="verification-detail">Verification Detail: ${
+                        item?.verification_detail || "N/A"
+                      }</p>
+                      ${
+                        claim.status === "approved" && claim.owner_mobile
+                          ? `<p><strong>Contact Number:</strong> ${claim.owner_mobile}</p>`
+                          : ""
+                      }
+                      ${
+                        claim.owner_id === user.id && claim.status === "pending"
+                          ? `
+                        <div class="actions">
+                          <button class="glass-button approve-btn" data-id="${claim.id}">
+                            <i class="fas fa-check"></i> Approve
+                          </button>
+                          <button class="glass-button reject-btn" data-id="${claim.id}">
+                            <i class="fas fa-times"></i> Reject
+                          </button>
+                        </div>
+                      `
+                          : ""
+                      }
+                    </div>
+                  `;
+                  })
+                  .join("")
+              : "<p>No claims yet. Wait for others to claim your items or browse items to claim.</p>";
+
+          document.querySelectorAll(".approve-btn").forEach((btn) => {
+            btn.addEventListener("click", async (e) => {
+              const id =
+                e.target.dataset.id || e.target.parentElement.dataset.id;
+              handleApprove(id);
+            });
+          });
+
+          document.querySelectorAll(".reject-btn").forEach((btn) => {
+            btn.addEventListener("click", async (e) => {
+              const id =
+                e.target.dataset.id || e.target.parentElement.dataset.id;
+              handleReject(id);
+            });
+          });
+        }
+
+        async function handleApprove(claimId) {
+          const claim = claims.find((c) => c.id === parseInt(claimId));
+          const item = items.find((i) => i.id === claim.item_id);
+          if (claim && item) {
+            const warningItem = document.getElementById("warning-item");
+            const warningMessage = document.getElementById("warning-message");
+            const warningVerification = document.getElementById(
+              "warning-verification"
+            );
+            const warningMobile = document.getElementById("warning-mobile");
+            const manualMobileInput = document.getElementById(
+              "manual-mobile-input"
+            );
+            const manualMobile = document.getElementById("manual-mobile");
+            const confirmBtn = document.getElementById("confirm-approve-btn");
+
+            warningItem.textContent = item.item;
+            warningMessage.textContent = claim.message || "N/A";
+            warningVerification.textContent = item.verification_detail || "N/A";
+            warningMobile.textContent = user.mobile || "Not set";
+
+            if (!user.mobile) {
+              manualMobileInput.style.display = "block";
+              manualMobile.required = true;
+            } else {
+              manualMobileInput.style.display = "none";
+              manualMobile.required = false;
+            }
+
+            confirmBtn.dataset.id = claimId;
+
+            confirmBtn.onclick = async () => {
+              let ownerMobile;
+              if (!user.mobile && manualMobile.value) {
+                if (!manualMobile.checkValidity()) {
+                  showToast(
+                    "Please enter a valid mobile number (e.g., +1234567890)"
+                  );
+                  return;
+                }
+                ownerMobile = manualMobile.value;
+              } else {
+                ownerMobile = user.mobile || item.mobile || "N/A";
+              }
+
+              try {
+                const { data, error } = await supabase
+                  .from("claims")
+                  .update({ status: "approved", owner_mobile: ownerMobile })
+                  .eq("id", claimId)
+                  .eq("owner_id", user.id)
+                  .select();
+                if (error) throw error;
+                console.log("Claim approved with mobile:", data);
+                claims = await fetchClaims();
+                await Promise.all([renderClaims(), updateOverview()]);
+                closeOverlay("warning-overlay");
+                closeOverlay("claim-view-overlay");
+                showToast(
+                  `Claim approved! Contact number shared: ${ownerMobile}`,
+                  true
+                );
+              } catch (error) {
+                console.error("Approval failed:", error.message);
+                showToast("Failed to approve claim: " + error.message);
+              }
+            };
+
+            openOverlay("warning-overlay");
+          }
+        }
+
+        async function handleReject(claimId) {
+          try {
+            const { data, error } = await supabase
+              .from("claims")
+              .update({ status: "rejected" })
+              .eq("id", claimId)
+              .eq("owner_id", user.id)
+              .select();
+            if (error) throw error;
+            console.log("Claim rejected:", data);
+            claims = await fetchClaims();
+            await Promise.all([renderClaims(), updateOverview()]);
+            closeOverlay("claim-view-overlay");
+            showToast("Claim rejected successfully!", true);
+          } catch (error) {
+            console.error("Rejection failed:", error.message);
+            showToast("Failed to reject claim: " + error.message);
+          }
+        }
+
+        async function renderStats() {
+          const statsGrid = document.getElementById("stats-grid");
+          if (!statsGrid) return;
+          const userItems = items.filter((item) => item.user_id === user.id);
+          const lostCount = userItems.filter(
+            (item) => item.type === "lost" && !item.is_dropped_off
+          ).length;
+          const foundCount = userItems.filter(
+            (item) => item.type === "found" && !item.is_dropped_off
+          ).length;
+          const droppedOffCount = userItems.filter(
+            (item) => item.is_dropped_off
+          ).length;
+          const claimsCount = claims.filter(
+            (claim) =>
+              claim.claimant_id === user.id || claim.owner_id === user.id
+          ).length;
+          const reviewsCount = reviews.filter(
+            (r) => r.user_id === user.id
+          ).length;
+
+          statsGrid.innerHTML = `
+            <div class="stat-card"><h3>Lost Items</h3><p class="value">${lostCount}</p></div>
+            <div class="stat-card"><h3>Found Items</h3><p class="value">${foundCount}</p></div>
+            <div class="stat-card"><h3>Dropped Off</h3><p class="value">${droppedOffCount}</p></div>
+            <div class="stat-card"><h3>Total Claims</h3><p class="value">${claimsCount}</p></div>
+            <div class="stat-card"><h3>Total Reviews</h3><p class="value">${reviewsCount}</p></div>
+          `;
+        }
+
+        async function renderReviews() {
+          const reviewsList = document.getElementById("reviews-list");
+          if (!reviewsList) return;
+          const userReviews = reviews.filter(
+            (review) => review.user_id === user.id
+          );
+
+          reviewsList.innerHTML =
+            userReviews.length > 0
+              ? userReviews
+                  .map(
+                    (review) => `
+                    <div class="review-card">
+                      <h3>${review.item}</h3>
+                      <img src="${
+                        review.image || "https://placehold.co/150"
+                      }" alt="${
+                      review.item
+                    }" style="max-width: 150px; max-height: 150px; border-radius: 8px; margin: 1rem auto; display: block;" />
+                      <p>Quote: "${review.quote}"</p>
+                      <p>Posted By: ${review.posted_by}</p>
+                      <p>Time: ${formatDateTime(review.time)}</p>
+                      <p>Mobile: ${review.mobile || "N/A"}</p>
+                      <div class="actions">
+                        <button class="glass-button edit-review-btn" data-id="${
+                          review.id
+                        }">
+                          <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="glass-button delete-review-btn" data-id="${
+                          review.id
+                        }">
+                          <i class="fas fa-trash"></i> Delete
+                        </button>
+                        <button class="glass-button share-review-btn" data-id="${
+                          review.id
+                        }">
+                          <i class="fas fa-share-alt"></i> Share
+                        </button>
+                        <button class="glass-button update-review-image-btn" data-id="${
+                          review.id
+                        }">
+                          <i class="fas fa-camera"></i> Update Image
+                        </button>
+                      </div>
+                      <form class="edit-review-form" id="edit-review-form-${
+                        review.id
+                      }">
+                        <label>Item Retrieved</label>
+                        <input type="text" name="item" value="${
+                          review.item
+                        }" required />
+                        <label>Quote</label>
+                        <textarea name="quote" maxlength="100" required>${
+                          review.quote
+                        }</textarea>
+                        <label>Posted By</label>
+                        <input type="text" name="posted_by" value="${
+                          review.posted_by
+                        }" required />
+                        <label>Mobile</label>
+                        <input type="tel" name="mobile" value="${
+                          review.mobile || ""
+                        }" pattern="^\+?[1-9]\d{9,11}$" maxlength="12" required />
+                        <label>Update Image</label>
+                        <input type="file" name="image" id="edit-review-image-${
+                          review.id
+                        }" accept="image/*" />
+                        <img id="review-preview-${
+                          review.id
+                        }" class="file-preview" src="${
+                      review.image || "https://placehold.co/80x80"
+                    }" alt="Preview" style="display: ${
+                      review.image ? "block" : "none"
+                    };" />
+                        <button type="submit" class="glass-button">
+                          <i class="fas fa-save"></i> Save
+                        </button>
+                      </form>
+                    </div>
+                  `
+                  )
+                  .join("")
+              : "<p>You haven't posted any reviews yet.</p>";
+
+          document.querySelectorAll(".edit-review-btn").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              const id =
+                e.target.dataset.id || e.target.parentElement.dataset.id;
+              const editForm = document.getElementById(
+                `edit-review-form-${id}`
+              );
+              if (editForm) editForm.classList.toggle("active");
+            });
+          });
+
+          document.querySelectorAll(".delete-review-btn").forEach((btn) => {
+            btn.addEventListener("click", async (e) => {
+              const id =
+                e.target.dataset.id || e.target.parentElement.dataset.id;
+              if (confirm("Are you sure you want to delete this review?")) {
+                try {
+                  const { data, error } = await supabase
+                    .from("testimonials")
+                    .delete()
+                    .eq("id", id)
+                    .eq("user_id", user.id)
+                    .select();
+                  if (error) throw error;
+                  console.log("Review deleted:", data);
+                  reviews = await fetchTestimonials();
+                  await Promise.all([
+                    renderReviews(),
+                    renderStats(),
+                    updateOverview(),
+                  ]);
+                  showToast("Review deleted successfully!", true);
+                } catch (error) {
+                  console.error("Delete review failed:", error.message);
+                  showToast("Failed to delete review: " + error.message);
+                }
+              }
+            });
+          });
+
+          document.querySelectorAll(".share-review-btn").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              const id =
+                e.target.dataset.id || e.target.parentElement.dataset.id;
+              const review = reviews.find((r) => r.id === parseInt(id));
+              const shareText = `Check out my review for ${review.item}: "${review.quote}" - ${review.posted_by}`;
+              if (navigator.share) {
+                navigator
+                  .share({
+                    title: "Trackback Review",
+                    text: shareText,
+                    url: window.location.href,
+                  })
+                  .catch((err) => console.error("Share failed:", err));
+              } else {
+                alert(shareText);
+              }
+            });
+          });
+
+          document
+            .querySelectorAll(".update-review-image-btn")
+            .forEach((btn) => {
+              btn.addEventListener("click", (e) => {
+                const id =
+                  e.target.dataset.id || e.target.parentElement.dataset.id;
+                const editImageInput = document.getElementById(
+                  `edit-review-image-${id}`
+                );
+                if (editImageInput) editImageInput.click();
+              });
+            });
+
+          document.querySelectorAll(".edit-review-form").forEach((form) => {
+            const id = form.id.split("-")[3];
+            const fileInput = document.getElementById(
+              `edit-review-image-${id}`
+            );
+            const previewImg = document.getElementById(`review-preview-${id}`);
+
+            if (fileInput) {
+              fileInput.addEventListener("change", async (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                  try {
+                    const imageUrl = await uploadImage(file, id);
+                    const { data, error } = await supabase
+                      .from("testimonials")
+                      .update({ image: imageUrl })
+                      .eq("id", id)
+                      .eq("user_id", user.id)
+                      .select();
+                    if (error) throw error;
+                    console.log("Review image updated:", data);
+                    previewImg.src = imageUrl;
+                    previewImg.style.display = "block";
+                    reviews = await fetchTestimonials();
+                    await renderReviews();
+                    showToast("Review image updated successfully!", true);
+                  } catch (error) {
+                    console.error("Image update failed:", error.message);
+                    showToast(
+                      "Failed to update review image: " + error.message
+                    );
+                  }
+                }
+              });
+            }
+
+            form.addEventListener("submit", async (e) => {
+              e.preventDefault();
+              const formData = new FormData(form);
+              const updates = {
+                item: formData.get("item"),
+                quote: formData.get("quote"),
+                posted_by: formData.get("posted_by"),
+                mobile: formData.get("mobile"),
+                time: formatDateTime(new Date()),
+              };
+              const newImage = formData.get("image");
+              if (newImage && newImage.size > 0) {
+                try {
+                  updates.image = await uploadImage(newImage, id);
+                } catch (error) {
+                  console.error("Image upload failed:", error.message);
+                  showToast("Failed to update review image: " + error.message);
+                  return;
+                }
+              }
+              try {
+                const { data, error } = await supabase
+                  .from("testimonials")
+                  .update(updates)
+                  .eq("id", id)
+                  .eq("user_id", user.id)
+                  .select();
+                if (error) throw error;
+                console.log("Review updated:", data);
+                form.classList.remove("active");
+                reviews = await fetchTestimonials();
+                await Promise.all([renderReviews(), updateOverview()]);
+                showToast("Review updated successfully!", true);
+              } catch (error) {
+                console.error("Update review failed:", error.message);
+                showToast("Failed to update review: " + error.message);
+              }
+            });
+          });
+        }
+
+        initializeDashboard();
+      });
+    </script>
+  </body>
+</html>

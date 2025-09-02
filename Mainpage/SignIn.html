@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/remixicon@3.4.0/fonts/remixicon.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Montserrat:wght@300;400;500;700&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <title>Trackback - Sign In</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&family=Roboto:wght@300;400;500&display=swap");
+
+      * {
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        font-weight: 400;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background-image: url(./images/test/new/fixed/kamran-abdullayev-hxSFqtwa-7Y-unsplash.jpg);
+        background-size: cover;
+        background-position: center;
+        color: #e0e0e0;
+      }
+
+      .container {
+        position: relative;
+        width: 100%;
+        max-width: 1000px;
+        height: 600px;
+        background: transparent;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+      }
+
+      .form-wrapper {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow-x: hidden;
+      }
+
+      .form {
+        position: absolute;
+        width: 50%;
+        height: 100%;
+        padding: 2.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        left: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(40, 40, 40, 0.8),
+          rgba(20, 20, 20, 0.7)
+        );
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.1);
+        will-change: transform, opacity;
+        transition: transform 0.7s ease-in-out, opacity 0.5s ease-in-out;
+      }
+
+      .sign-in-form {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+        z-index: 2;
+      }
+
+      .sign-up-form {
+        transform: translate3d(100%, 0, 0);
+        opacity: 0;
+        z-index: 1;
+      }
+
+      .reset-password-form {
+        transform: translate3d(0, 0, 0);
+        opacity: 0;
+        z-index: 1;
+      }
+
+      .form-header {
+        display: none;
+        font-family: "Montserrat", sans-serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: #00ccff;
+        margin-bottom: 1.5rem;
+        letter-spacing: 1.5px;
+        text-shadow: 0 2px 6px rgba(0, 204, 255, 0.5);
+        animation: textFadeIn 0.5s ease-out;
+      }
+
+      .form p {
+        font-family: "Roboto", sans-serif;
+        font-size: 1.1rem;
+        font-weight: 400;
+        color: #e6e6e6;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        animation: textFadeIn 0.5s ease-out;
+      }
+
+      @keyframes textFadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .form__group {
+        margin: 1.2rem auto;
+        width: 100%;
+        max-width: 340px;
+        position: relative;
+      }
+
+      .form input {
+        width: 100%;
+        padding: 0.9rem 1.2rem;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 12px;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.05),
+          rgba(0, 204, 255, 0.05)
+        );
+        backdrop-filter: blur(6px);
+        color: #ffffff;
+        font-family: "Montserrat", sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        outline: none;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease,
+          background 0.3s ease;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      }
+
+      .form input::placeholder {
+        color: #cccccc;
+        font-weight: 400;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      }
+
+      .form input:focus {
+        border-color: #00ccff;
+        box-shadow: 0 0 10px rgba(0, 204, 255, 0.5),
+          inset 0 1px 2px rgba(0, 204, 255, 0.1);
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.1),
+          rgba(0, 204, 255, 0.1)
+        );
+      }
+
+      .form button {
+        padding: 0.8rem 3rem;
+        margin-top: 2rem;
+        border: none;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #00ccff, #007acc);
+        color: #ffffff;
+        font-family: "Montserrat", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 122, 204, 0.4);
+        transition: all 0.3s ease;
+      }
+
+      .sign-up-form button {
+        background: linear-gradient(135deg, #ff6b6b, #cc5252);
+      }
+
+      .form button:hover:not(:disabled) {
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(0, 204, 255, 0.6);
+        background: linear-gradient(135deg, #00e6ff, #0099ff);
+      }
+
+      .sign-up-form button:hover:not(:disabled) {
+        box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+        background: linear-gradient(135deg, #ff8787, #ff6666);
+      }
+
+      .form button:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
+
+      .socials {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        margin: 1.5rem 0;
+      }
+
+      .socials a {
+        padding: 0.6rem 1.2rem;
+        color: #ffffff;
+        text-decoration: none;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 12px;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.1),
+          rgba(0, 204, 255, 0.2)
+        );
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: "Montserrat", sans-serif;
+        font-size: 0.9rem;
+        font-weight: 500;
+        min-width: 130px;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s ease;
+      }
+
+      .socials a.github {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.1),
+          rgba(36, 41, 46, 0.3)
+        );
+      }
+
+      .socials a.discord {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.1),
+          rgba(114, 137, 218, 0.3)
+        );
+      }
+
+      .socials a:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(0, 204, 255, 0.5);
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.2),
+          rgba(0, 204, 255, 0.4)
+        );
+      }
+
+      .socials a.github:hover {
+        box-shadow: 0 6px 20px rgba(36, 41, 46, 0.5);
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.2),
+          rgba(36, 41, 46, 0.5)
+        );
+      }
+
+      .socials a.discord:hover {
+        box-shadow: 0 6px 20px rgba(114, 137, 218, 0.5);
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.2),
+          rgba(114, 137, 218, 0.5)
+        );
+      }
+
+      .socials a i {
+        font-size: 1.2rem;
+      }
+
+      .socials-label {
+        font-family: "Roboto", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 400;
+        color: #e0e0e0;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+      }
+
+      .form span {
+        font-family: "Roboto", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 400;
+        color: #cccccc;
+        margin: 1rem 0;
+        display: block;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+      }
+
+      .forgot__password {
+        color: #00ccff;
+        font-family: "Roboto", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 400;
+        text-decoration: none;
+        margin-top: 1rem;
+        display: block;
+        transition: all 0.3s ease;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+      }
+
+      .forgot__password:hover {
+        color: #00e6ff;
+        text-shadow: 0 0 8px rgba(0, 230, 255, 0.5);
+      }
+
+      .toggle-link {
+        font-family: "Roboto", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 400;
+        color: #ff6b6b;
+        text-decoration: underline;
+        margin-top: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: none;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+      }
+
+      .toggle-link:hover {
+        color: #ff8787;
+        text-shadow: 0 0 8px rgba(255, 135, 135, 0.5);
+      }
+
+      .overlay-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 50%;
+        height: 100%;
+        z-index: 10;
+      }
+
+      .overlay {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          135deg,
+          rgba(50, 50, 50, 0.8),
+          rgba(30, 30, 30, 0.7)
+        );
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.1);
+      }
+
+      .overlay-content {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        padding: 2.5rem;
+        text-align: center;
+      }
+
+      .overlay-content.active {
+        display: flex !important;
+      }
+
+      .overlay-logo {
+        width: 150px;
+        height: 150px;
+        margin-bottom: 1.5rem;
+        background: transparent;
+        border-radius: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        animation: neonGlow 2s infinite alternate ease-in-out;
+      }
+
+      @keyframes neonGlow {
+        0% {
+          box-shadow: 0 0 10px #00ccff, 0 0 20px rgba(0, 204, 255, 0.5),
+            0 0 30px rgba(0, 204, 255, 0.3);
+        }
+        50% {
+          box-shadow: 0 0 10px #ff6b6b, 0 0 20px rgba(255, 107, 107, 0.5),
+            0 0 30px rgba(255, 107, 107, 0.3);
+        }
+        100% {
+          box-shadow: 0 0 10px #00ccff, 0 0 20px rgba(0, 204, 255, 0.5),
+            0 0 30px rgba(0, 204, 255, 0.3);
+        }
+      }
+
+      .overlay-logo img {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 50%;
+        transition: transform 0.3s ease;
+        justify-self: center;
+        margin-top: 10%;
+      }
+
+      .overlay-logo img:hover {
+        transform: scale(1.05);
+      }
+
+      .overlay h1 {
+        font-family: "Montserrat", sans-serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #00ccff;
+        margin-bottom: 1.5rem;
+        letter-spacing: 2px;
+        text-shadow: 0 2px 6px rgba(0, 204, 255, 0.5);
+        animation: textFadeIn 0.5s ease-out;
+      }
+
+      .overlay p {
+        font-family: "Roboto", sans-serif;
+        font-size: 1.1rem;
+        font-weight: 400;
+        color: #e6e6e6;
+        margin-bottom: 2rem;
+        line-height: 1.6;
+        max-width: 85%;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        animation: textFadeIn 0.5s ease-out;
+      }
+
+      .overlay button {
+        padding: 0.8rem 2rem;
+        border: none;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #ff6b6b, #cc5252);
+        color: #ffffff;
+        font-family: "Montserrat", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+        transition: all 0.3s ease;
+        min-width: 160px;
+      }
+
+      .overlay button#signInButton {
+        background: linear-gradient(135deg, #00ccff, #007acc);
+      }
+
+      .overlay button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+        background: linear-gradient(135deg, #ff8787, #ff6666);
+      }
+
+      .overlay button#signInButton:hover {
+        box-shadow: 0 6px 20px rgba(0, 204, 255, 0.6);
+        background: linear-gradient(135deg, #00e6ff, #0099ff);
+      }
+
+      .container.sign-up-mode .sign-in-form {
+        transform: translate3d(-100%, 0, 0);
+        opacity: 0;
+        z-index: 1;
+      }
+
+      .container.sign-up-mode .sign-up-form {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+        z-index: 2;
+      }
+
+      .container.reset-password-mode .sign-in-form,
+      .container.reset-password-mode .sign-up-form {
+        transform: translate3d(-100%, 0, 0);
+        opacity: 0;
+        z-index: 1;
+      }
+
+      .container.reset-password-mode .reset-password-form {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+        z-index: 2;
+      }
+
+      @media (max-width: 800px) {
+        .container {
+          height: 100vh;
+          max-width: 100%;
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          background: rgba(50, 50, 50, 0.15);
+        }
+
+        .form-wrapper {
+          overflow: hidden;
+        }
+
+        .form {
+          position: absolute;
+          width: 100%;
+          height: 100%;
+          padding: 2rem 1.5rem;
+          transition: opacity 0.3s ease-in-out;
+          background: linear-gradient(
+            135deg,
+            rgba(40, 40, 40, 0.8),
+            rgba(20, 20, 20, 0.7)
+          );
+          box-shadow: none;
+          border: none;
+          top: 0;
+          left: 0;
+          z-index: 1;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+        }
+
+        .sign-in-form {
+          opacity: 1;
+          transform: none;
+        }
+
+        .sign-up-form {
+          opacity: 0;
+          transform: none;
+          pointer-events: none;
+        }
+
+        .reset-password-form {
+          opacity: 0;
+          transform: none;
+          pointer-events: none;
+        }
+
+        .container.sign-up-mode .sign-in-form {
+          opacity: 0;
+          pointer-events: none;
+        }
+
+        .container.sign-up-mode .sign-up-form {
+          opacity: 1;
+          pointer-events: auto;
+        }
+
+        .container.reset-password-mode .sign-in-form,
+        .container.reset-password-mode .sign-up-form {
+          opacity: 0;
+          pointer-events: none;
+        }
+
+        .container.reset-password-mode .reset-password-form {
+          opacity: 1;
+          pointer-events: auto;
+        }
+
+        .form-header {
+          display: block;
+          font-size: 1.8rem;
+          margin-bottom: 1rem;
+        }
+
+        .form p {
+          font-size: 1rem;
+          margin: 0 auto 1.5rem;
+          max-width: 90%;
+          text-align: center;
+        }
+
+        .form__group {
+          max-width: 100%;
+          margin: 1.2rem auto;
+          width: 100%;
+          display: flex;
+          justify-content: center;
+        }
+
+        .form input {
+          padding: 0.9rem 1.2rem;
+          font-size: 1rem;
+          border-radius: 12px;
+          max-width: 280px;
+        }
+
+        .form button {
+          padding: 0.8rem 0;
+          font-size: 0.95rem;
+          width: 100%;
+          max-width: 260px;
+          margin: 2rem auto 0;
+          border-radius: 20px;
+          display: block;
+        }
+
+        .socials {
+          flex-direction: column;
+          gap: 1.2rem;
+          margin: 1.5rem auto;
+          width: 100%;
+          max-width: 280px;
+          display: flex;
+          justify-content: center;
+        }
+
+        .socials a {
+          padding: 0.6rem 1.2rem;
+          font-size: 0.9rem;
+          min-width: 0;
+          width: 100%;
+          max-width: 280px;
+          border-radius: 12px;
+          justify-content: center;
+        }
+
+        .socials-label {
+          font-size: 0.95rem;
+          margin: 0 auto 0.5rem;
+          text-align: center;
+        }
+
+        .form span {
+          font-size: 0.95rem;
+          margin: 1rem auto;
+          text-align: center;
+        }
+
+        .forgot__password {
+          font-size: 0.95rem;
+          margin: 1.2rem auto 0;
+          text-align: center;
+        }
+
+        .toggle-link {
+          display: block;
+          font-size: 0.95rem;
+          margin: 1.5rem auto 0;
+          text-align: center;
+        }
+
+        .overlay-container {
+          display: none;
+        }
+      }
+
+      .error-message {
+        color: #ff6b6b;
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        animation: shake 0.5s ease-in-out;
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-5px);
+        }
+        75% {
+          transform: translateX(5px);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container" id="container">
+      <div class="form-wrapper">
+        <div class="form sign-in-form">
+          <form id="signin-form">
+            <h2 class="form-header">TrackBack</h2>
+            <p>Log in to manage lost and found items on campus with ease.</p>
+            <div class="socials-label">Sign in with</div>
+            <div class="socials">
+              <a href="#" class="github" id="github-signin"
+                ><i class="ri-github-fill"></i> GitHub</a
+              >
+              <a href="#" class="discord" id="discord-signin"
+                ><i class="ri-discord-fill"></i> Discord</a
+              >
+            </div>
+            <span>Or enter your email credentials</span>
+            <div class="form__group">
+              <input
+                type="email"
+                name="email"
+                placeholder="Email Address"
+                required
+              />
+            </div>
+            <div class="form__group">
+              <input
+                type="password"
+                name="password"
+                placeholder="Password"
+                required
+              />
+            </div>
+            <a href="#" class="forgot__password" id="forgot-password-link"
+              >Forgot your password?</a
+            >
+            <div class="error-message" id="signin-error"></div>
+            <button type="submit">Sign In</button>
+            <div class="toggle-link" id="switchToSignUp">
+              New user? Create an account
+            </div>
+          </form>
+        </div>
+        <div class="form sign-up-form">
+          <form id="signup-form">
+            <h2 class="form-header">TrackBack</h2>
+            <p>
+              Join us to simplify reporting and recovering lost items on campus.
+            </p>
+            <div class="socials-label">Sign up with</div>
+            <div class="socials">
+              <a href="#" class="github" id="github-signup"
+                ><i class="ri-github-fill"></i> GitHub</a
+              >
+              <a href="#" class="discord" id="discord-signup"
+                ><i class="ri-discord-fill"></i> Discord</a
+              >
+            </div>
+            <span>Or register with your email</span>
+            <div class="form__group">
+              <input
+                type="text"
+                name="fullname"
+                placeholder="Full Name"
+                required
+              />
+            </div>
+            <div class="form__group">
+              <input
+                type="email"
+                name="email"
+                placeholder="Email Address"
+                required
+              />
+            </div>
+            <div class="form__group">
+              <input
+                type="password"
+                name="password"
+                placeholder="Password"
+                required
+              />
+            </div>
+            <div class="error-message" id="signup-error"></div>
+            <button type="submit">Create Account</button>
+            <div class="toggle-link" id="switchToSignInFromSignUp">
+              Back to Sign In
+            </div>
+          </form>
+        </div>
+        <div class="form reset-password-form">
+          <form id="reset-password-form">
+            <h2 class="form-header">TrackBack</h2>
+            <p>Enter a new password to reset your account.</p>
+            <div class="form__group">
+              <input
+                type="password"
+                name="new-password"
+                placeholder="New Password"
+                required
+              />
+            </div>
+            <div class="form__group">
+              <input
+                type="password"
+                name="confirm-password"
+                placeholder="Confirm New Password"
+                required
+              />
+            </div>
+            <div class="error-message" id="reset-error"></div>
+            <button type="submit">Reset Password</button>
+            <div class="toggle-link" id="switchToSignIn">Back to Sign In</div>
+          </form>
+        </div>
+      </div>
+      <div class="overlay-container">
+        <div class="overlay" id="overlay">
+          <div class="overlay-content signup-content" id="signupContent">
+            <div class="overlay-logo">
+              <img src="./images/trackbacknoname.png" alt="Trackback Logo" />
+            </div>
+            <h1>TrackBack</h1>
+            <p>
+              Be part of our university’s solution for lost and found
+              belongings.
+            </p>
+            <button id="signUpButton">Create Account</button>
+          </div>
+          <div class="overlay-content signin-content" id="signinContent">
+            <div class="overlay-logo">
+              <img src="./images/trackbacknoname.png" alt="Trackback Logo" />
+            </div>
+            <h1>TrackBack</h1>
+            <p>
+              Log in to your account and dive into our university lost and found
+              hub.
+            </p>
+            <button id="signInButton">Sign In</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+      defer
+    ></script>
+    <script>
+      window.addEventListener("load", () => {
+        const supabase = window.supabase.createClient(
+          "https://hdvdxicbichqwymujdqd.supabase.co",
+          "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkdmR4aWNiaWNocXd5bXVqZHFkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDA3Nzk1MjksImV4cCI6MjA1NjM1NTUyOX0.agczTbEt4P949b1299_iD6JaPZvJG1-83ORC7GaUmPg",
+          { auth: { persistSession: true } }
+        );
+
+        const signInButton = document.querySelector("#signInButton");
+        const signUpButton = document.querySelector("#signUpButton");
+        const switchToSignUp = document.querySelector("#switchToSignUp");
+        const switchToSignIn = document.querySelector("#switchToSignIn");
+        const switchToSignInFromSignUp = document.querySelector(
+          "#switchToSignInFromSignUp"
+        );
+        const container = document.querySelector("#container");
+        const signupContent = document.querySelector("#signupContent");
+        const signinContent = document.querySelector("#signinContent");
+        const signinForm = document.getElementById("signin-form");
+        const signupForm = document.getElementById("signup-form");
+        const resetPasswordForm = document.getElementById(
+          "reset-password-form"
+        );
+        const signinError = document.getElementById("signin-error");
+        const signupError = document.getElementById("signup-error");
+        const resetError = document.getElementById("reset-error");
+        const forgotPasswordLink = document.querySelector(
+          "#forgot-password-link"
+        );
+        const githubSignIn = document.querySelector("#github-signin");
+        const discordSignIn = document.querySelector("#discord-signin");
+        const githubSignUp = document.querySelector("#github-signup");
+        const discordSignUp = document.querySelector("#discord-signup");
+
+        // UI Initialization and Mode Switching
+        function initializeUI() {
+          container.classList.remove("sign-up-mode", "reset-password-mode");
+          signupContent.classList.add("active");
+          signinContent.classList.remove("active");
+          if (signinError) signinError.textContent = "";
+          if (signupError) signupError.textContent = "";
+          if (resetError) resetError.textContent = "";
+        }
+
+        function switchToSignUpMode() {
+          container.classList.add("sign-up-mode");
+          container.classList.remove("reset-password-mode");
+          signupContent.classList.remove("active");
+          signinContent.classList.add("active");
+          if (signinError) signinError.textContent = "";
+          if (signupError) signupError.textContent = "";
+          if (resetError) resetError.textContent = "";
+        }
+
+        function switchToSignInMode() {
+          container.classList.remove("sign-up-mode", "reset-password-mode");
+          signinContent.classList.remove("active");
+          signupContent.classList.add("active");
+          if (signupError) signupError.textContent = "";
+          if (signinError) signinError.textContent = "";
+          if (resetError) resetError.textContent = "";
+          localStorage.removeItem("isResettingPassword");
+        }
+
+        function switchToResetPasswordMode() {
+          container.classList.add("reset-password-mode");
+          container.classList.remove("sign-up-mode");
+          signinContent.classList.add("active");
+          signupContent.classList.remove("active");
+          if (signinError) signinError.textContent = "";
+          if (signupError) signupError.textContent = "";
+          if (resetError) resetError.textContent = "";
+          localStorage.setItem("isResettingPassword", "true");
+        }
+
+        // Event Listeners for Mode Switching
+        if (signUpButton)
+          signUpButton.addEventListener("click", switchToSignUpMode);
+        if (signInButton)
+          signInButton.addEventListener("click", switchToSignInMode);
+        if (switchToSignUp)
+          switchToSignUp.addEventListener("click", switchToSignUpMode);
+        if (switchToSignIn)
+          switchToSignIn.addEventListener("click", switchToSignInMode);
+        if (switchToSignInFromSignUp)
+          switchToSignInFromSignUp.addEventListener(
+            "click",
+            switchToSignInMode
+          );
+
+        // OAuth Sign-In Handlers
+        if (githubSignIn) {
+          githubSignIn.addEventListener("click", async (e) => {
+            e.preventDefault();
+            githubSignIn.textContent = "Redirecting to GitHub...";
+            localStorage.setItem("oauthAttempt", "github-signin");
+            try {
+              const { error } = await supabase.auth.signInWithOAuth({
+                provider: "github",
+                options: {
+                  redirectTo: `${window.location.origin}/SignIn.html`,
+                },
+              });
+              if (error) throw error;
+            } catch (err) {
+              if (signinError)
+                signinError.textContent =
+                  err.message || "GitHub sign-in failed.";
+              localStorage.removeItem("oauthAttempt");
+              githubSignIn.textContent = "GitHub";
+            }
+          });
+        }
+
+        if (discordSignIn) {
+          discordSignIn.addEventListener("click", async (e) => {
+            e.preventDefault();
+            discordSignIn.textContent = "Redirecting to Discord...";
+            localStorage.setItem("oauthAttempt", "discord-signin");
+            try {
+              const { error } = await supabase.auth.signInWithOAuth({
+                provider: "discord",
+                options: {
+                  redirectTo: `${window.location.origin}/SignIn.html`,
+                },
+              });
+              if (error) throw error;
+            } catch (err) {
+              if (signinError)
+                signinError.textContent =
+                  err.message || "Discord sign-in failed.";
+              localStorage.removeItem("oauthAttempt");
+              discordSignIn.textContent = "Discord";
+            }
+          });
+        }
+
+        // OAuth Sign-Up Handlers
+        if (githubSignUp) {
+          githubSignUp.addEventListener("click", async (e) => {
+            e.preventDefault();
+            githubSignUp.textContent = "Redirecting to GitHub...";
+            localStorage.setItem("oauthAttempt", "github-signup");
+            try {
+              const { error } = await supabase.auth.signInWithOAuth({
+                provider: "github",
+                options: {
+                  redirectTo: `${window.location.origin}/SignIn.html`,
+                },
+              });
+              if (error) throw error;
+            } catch (err) {
+              if (signupError)
+                signupError.textContent =
+                  err.message || "GitHub sign-up failed.";
+              localStorage.removeItem("oauthAttempt");
+              githubSignUp.textContent = "GitHub";
+            }
+          });
+        }
+
+        if (discordSignUp) {
+          discordSignUp.addEventListener("click", async (e) => {
+            e.preventDefault();
+            discordSignUp.textContent = "Redirecting to Discord...";
+            localStorage.setItem("oauthAttempt", "discord-signup");
+            try {
+              const { error } = await supabase.auth.signInWithOAuth({
+                provider: "discord",
+                options: {
+                  redirectTo: `${window.location.origin}/SignIn.html`,
+                },
+              });
+              if (error) throw error;
+            } catch (err) {
+              if (signupError)
+                signupError.textContent =
+                  err.message || "Discord sign-up failed.";
+              localStorage.removeItem("oauthAttempt");
+              discordSignUp.textContent = "Discord";
+            }
+          });
+        }
+
+        // Sign-In Form Submission
+        if (signinForm) {
+          signinForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const submitButton = signinForm.querySelector(
+              'button[type="submit"]'
+            );
+            submitButton.disabled = true;
+            submitButton.textContent = "Signing In...";
+            const formData = new FormData(signinForm);
+            const email = formData.get("email");
+            const password = formData.get("password");
+
+            try {
+              const { data, error } = await supabase.auth.signInWithPassword({
+                email,
+                password,
+              });
+              if (error) throw error;
+              if (!data.user.email_confirmed_at) {
+                throw new Error("Please verify your email before signing in.");
+              }
+              localStorage.setItem("isSignedIn", "true");
+              localStorage.setItem(
+                "user",
+                JSON.stringify({ email: email, id: data.user.id })
+              );
+              window.location.href = "./index.html";
+            } catch (err) {
+              if (signinError)
+                signinError.textContent = err.message || "Sign-in failed.";
+            } finally {
+              submitButton.disabled = false;
+              submitButton.textContent = "Sign In";
+            }
+          });
+        }
+
+        // Sign-Up Form Submission
+        if (signupForm) {
+          signupForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const submitButton = signupForm.querySelector(
+              'button[type="submit"]'
+            );
+            submitButton.disabled = true;
+            submitButton.textContent = "Creating Account...";
+            const formData = new FormData(signupForm);
+            const email = formData.get("email");
+            const password = formData.get("password");
+            const fullname = formData.get("fullname");
+
+            try {
+              const { data, error } = await supabase.auth.signUp({
+                email,
+                password,
+                options: {
+                  data: { full_name: fullname },
+                  emailRedirectTo: `${window.location.origin}/SignIn.html`,
+                },
+              });
+              if (error) throw error;
+              await supabase
+                .from("users")
+                .insert([{ id: data.user.id, email, name: fullname }]);
+              if (signupError) {
+                signupError.textContent =
+                  "Account created! Please check your email to verify. Make sure to check Spam";
+              }
+              signupForm.reset();
+            } catch (err) {
+              if (signupError)
+                signupError.textContent = err.message || "Sign-up failed.";
+            } finally {
+              submitButton.disabled = false;
+              submitButton.textContent = "Create Account";
+            }
+          });
+        }
+
+        // Forgot Password Handler
+        if (forgotPasswordLink) {
+          forgotPasswordLink.addEventListener("click", async (e) => {
+            e.preventDefault();
+            const emailInput = signinForm.querySelector('input[name="email"]');
+            const email = emailInput ? emailInput.value.trim() : "";
+            if (!email) {
+              if (signinError)
+                signinError.textContent =
+                  "Please enter your email address first.";
+              return;
+            }
+            forgotPasswordLink.textContent = "Sending Reset Email...";
+            try {
+              const { error } = await supabase.auth.resetPasswordForEmail(
+                email,
+                {
+                  redirectTo: `${window.location.origin}/SignIn.html?type=recovery`,
+                }
+              );
+              if (error) throw error;
+              if (signinError) {
+                signinError.style.color = "#00ccff";
+                signinError.textContent =
+                  "Password reset email sent! Check your inbox (and spam).";
+              }
+            } catch (err) {
+              if (signinError) {
+                signinError.style.color = "#ff6b6b";
+                signinError.textContent =
+                  err.message || "Failed to send reset email.";
+              }
+            } finally {
+              forgotPasswordLink.textContent = "Forgot your password?";
+            }
+          });
+        }
+
+        // Reset Password Form Submission
+        if (resetPasswordForm) {
+          resetPasswordForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const submitButton = resetPasswordForm.querySelector(
+              'button[type="submit"]'
+            );
+            submitButton.disabled = true;
+            submitButton.textContent = "Resetting Password...";
+            const formData = new FormData(resetPasswordForm);
+            const newPassword = formData.get("new-password");
+            const confirmPassword = formData.get("confirm-password");
+
+            if (newPassword !== confirmPassword) {
+              if (resetError)
+                resetError.textContent = "Passwords do not match.";
+              submitButton.disabled = false;
+              submitButton.textContent = "Reset Password";
+              return;
+            }
+
+            try {
+              const { error } = await supabase.auth.updateUser({
+                password: newPassword,
+              });
+              if (error) throw error;
+              if (resetError) {
+                resetError.style.color = "#00ccff";
+                resetError.textContent =
+                  "Password reset successfully! Please sign in.";
+              }
+              localStorage.removeItem("isResettingPassword");
+              setTimeout(() => {
+                switchToSignInMode();
+                window.location.href = `${window.location.origin}/SignIn.html`;
+              }, 2000);
+            } catch (err) {
+              if (resetError) {
+                resetError.style.color = "#ff6b6b";
+                resetError.textContent =
+                  err.message || "Failed to reset password.";
+              }
+            } finally {
+              submitButton.disabled = false;
+              submitButton.textContent = "Reset Password";
+            }
+          });
+        }
+
+        // Session and Verification Check
+        async function checkSessionAndVerification() {
+          try {
+            const urlParams = new URLSearchParams(window.location.search);
+            const type = urlParams.get("type");
+            const oauthAttempt = localStorage.getItem("oauthAttempt");
+
+            if (type === "recovery") {
+              const {
+                data: { session },
+                error,
+              } = await supabase.auth.getSession();
+              if (error || !session) {
+                if (signinError)
+                  signinError.textContent = "Invalid or expired reset link.";
+                switchToSignInMode();
+                return;
+              }
+              switchToResetPasswordMode();
+              return;
+            }
+
+            if (type === "signup") {
+              if (signinError)
+                signinError.textContent = "Email verified! Please sign in.";
+              switchToSignInMode();
+              return;
+            }
+
+            const {
+              data: { session },
+              error,
+            } = await supabase.auth.getSession();
+            if (error) {
+              console.error("Session check failed:", error.message);
+              return;
+            }
+
+            if (
+              session &&
+              session.user.email_confirmed_at &&
+              !localStorage.getItem("isResettingPassword")
+            ) {
+              localStorage.setItem("isSignedIn", "true");
+              localStorage.setItem(
+                "user",
+                JSON.stringify({
+                  email: session.user.email,
+                  id: session.user.id,
+                  name:
+                    session.user.user_metadata.full_name ||
+                    session.user.email.split("@")[0],
+                })
+              );
+              const { data: existingUser, error: fetchError } = await supabase
+                .from("users")
+                .select("*")
+                .eq("id", session.user.id)
+                .single();
+              if (fetchError && fetchError.code !== "PGRST116") {
+                console.error("Error fetching user:", fetchError.message);
+              }
+              if (!existingUser) {
+                await supabase.from("users").insert([
+                  {
+                    id: session.user.id,
+                    email: session.user.email,
+                    name:
+                      session.user.user_metadata.full_name ||
+                      session.user.email.split("@")[0],
+                  },
+                ]);
+              }
+              localStorage.removeItem("oauthAttempt");
+              window.location.href = "./index.html";
+            } else if (oauthAttempt) {
+              if (signinError)
+                signinError.textContent = "Login failed. Please try again.";
+              localStorage.removeItem("oauthAttempt");
+              switchToSignInMode();
+            }
+          } catch (err) {
+            console.error("Error in session check:", err.message);
+            if (signinError)
+              signinError.textContent =
+                "An unexpected error occurred. Please try again.";
+          }
+        }
+
+        // Prevent Chrome runtime errors on page unload
+        window.addEventListener("pagehide", () => {
+          if (window.chrome && window.chrome.runtime) {
+            window.chrome.runtime.lastError = null;
+          }
+        });
+
+        initializeUI();
+        checkSessionAndVerification();
+      });
+    </script>
+  </body>
+</html>

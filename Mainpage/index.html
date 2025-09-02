@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trackback - Lost & Found Platform</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="./images/favicon.ico" type="image/x-icon" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+      defer
+    ></script>
+    <script
+      type="module"
+      src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"
+    ></script>
+    <script
+      nomodule
+      src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"
+    ></script>
+  </head>
+  <body>
+    <div class="main-content">
+      <nav class="navbar glassmorphic">
+        <div class="navbar-brand">
+          <img
+            src="./images/trackbacknoname.png"
+            alt="Trackback Logo"
+            class="logo"
+            loading="lazy"
+          />
+          <a href="#home" class="navbar-brand-link">Trackback</a>
+        </div>
+        <button
+          class="navbar-toggler glass-button"
+          id="navbar-toggle"
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+        >
+          ☰
+        </button>
+        <div class="nav-menu" id="nav-menu">
+          <ul class="nav-list">
+            <li><a href="#home" class="nav-link glass-button">Home</a></li>
+            <li>
+              <a href="#items" class="nav-link glass-button">Browse Items</a>
+            </li>
+            <li>
+              <a href="#" class="nav-link glass-button" id="report-lost-link"
+                >Report Lost Item</a
+              >
+            </li>
+            <li>
+              <a href="#" class="nav-link glass-button" id="report-found-link"
+                >Report Found Item</a
+              >
+            </li>
+            <li>
+              <a
+                href="#"
+                class="nav-link glass-button"
+                id="quick-dropoff-link"
+                aria-label="Quick Drop-Off Overlay"
+                >Quick Drop-Off</a
+              >
+            </li>
+            <li id="dashboard-link" style="display: none">
+              <a href="/Dashboard.html" class="nav-link glass-button"
+                >Dashboard</a
+              >
+            </li>
+            <li id="signin-link">
+              <a href="/SignIn.html" class="nav-link glass-button" id="sgninbtn"
+                >Sign In</a
+              >
+            </li>
+            <li id="signout-link" style="display: none">
+              <a href="#" class="nav-link glass-button" id="signout-btn"
+                >Sign Out</a
+              >
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <section class="video-welcome" id="home">
+        <video
+          id="welcome-video"
+          muted
+          autoplay
+          loop
+          playsinline
+          src="./images/test/minimaist hero section.mp4"
+          type="video/mp4"
+        >
+          Your browser does not support the video tag.
+        </video>
+        <button class="cta-button" id="get-started-btn">Get Started</button>
+      </section>
+
+      <section class="category-cart-section" id="items">
+        <div class="category-cart glassmorphic">
+          <h2 class="cart-title">Browse <strong>Lost & Found Items</strong></h2>
+          <div class="filter-sort-controls">
+            <select
+              id="sortSelect"
+              class="neumorphic-select"
+              aria-label="Sort Options"
+            >
+              <option value="" disabled selected>Sort</option>
+              <option value="recent">Most Recent</option>
+              <option value="name">Item Name</option>
+              <option value="location">Location</option>
+              <option value="lost">Lost Items</option>
+              <option value="found">Found Items</option>
+            </select>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search Items..."
+              class="neumorphic-search"
+              aria-label="Search Items"
+            />
+            <button class="glass-button" id="report-lost-btn">
+              Report Lost Item
+            </button>
+            <button class="glass-button" id="report-found-btn">
+              Report Found Item
+            </button>
+          </div>
+          <div class="categories-container" id="categoriesContainer">
+            <div class="category-item glassmorphic" data-category="all">
+              <ion-icon name="apps-outline" class="category-icon"></ion-icon>
+              <p>All Items (<span class="category-count">0</span>)</p>
+            </div>
+            <div
+              class="category-item glassmorphic"
+              data-category="Phones & Tablets"
+            >
+              <ion-icon
+                name="phone-portrait-outline"
+                class="category-icon"
+              ></ion-icon>
+              <p>Phones & Tablets (<span class="category-count">0</span>)</p>
+            </div>
+            <div class="category-item glassmorphic" data-category="Bags">
+              <ion-icon name="bag-outline" class="category-icon"></ion-icon>
+              <p>Bags (<span class="category-count">0</span>)</p>
+            </div>
+            <div class="category-item glassmorphic" data-category="Jewelry">
+              <ion-icon name="diamond-outline" class="category-icon"></ion-icon>
+              <p>Jewelry (<span class="category-count">0</span>)</p>
+            </div>
+            <div class="category-item glassmorphic" data-category="Watches">
+              <ion-icon name="watch-outline" class="category-icon"></ion-icon>
+              <p>Watches (<span class="category-count">0</span>)</p>
+            </div>
+            <div class="category-item glassmorphic" data-category="Books">
+              <ion-icon name="book-outline" class="category-icon"></ion-icon>
+              <p>Books (<span class="category-count">0</span>)</p>
+            </div>
+            <div class="category-item glassmorphic" data-category="Documents">
+              <ion-icon
+                name="document-outline"
+                class="category-icon"
+              ></ion-icon>
+              <p>Documents (<span class="category-count">0</span>)</p>
+            </div>
+            <div class="category-item glassmorphic" data-category="Keys">
+              <ion-icon name="key-outline" class="category-icon"></ion-icon>
+              <p>Keys (<span class="category-count">0</span>)</p>
+            </div>
+            <div class="category-item glassmorphic" data-category="Toys">
+              <ion-icon
+                name="game-controller-outline"
+                class="category-icon"
+              ></ion-icon>
+              <p>Toys (<span class="category-count">0</span>)</p>
+            </div>
+            <div class="category-item glassmorphic" data-category="Laptops">
+              <ion-icon name="laptop-outline" class="category-icon"></ion-icon>
+              <p>Laptops (<span class="category-count">0</span>)</p>
+            </div>
+            <div
+              class="category-item glassmorphic"
+              data-category="Fashion Accessories"
+            >
+              <ion-icon name="glasses-outline" class="category-icon"></ion-icon>
+              <p>Fashion Accessories (<span class="category-count">0</span>)</p>
+            </div>
+            <div
+              class="category-item glassmorphic"
+              data-category="Clothing & Shoes"
+            >
+              <ion-icon name="shirt-outline" class="category-icon"></ion-icon>
+              <p>Clothing & Shoes (<span class="category-count">0</span>)</p>
+            </div>
+            <div
+              class="category-item glassmorphic"
+              data-category="Sports Equipment"
+            >
+              <ion-icon
+                name="basketball-outline"
+                class="category-icon"
+              ></ion-icon>
+              <p>Sports Equipment (<span class="category-count">0</span>)</p>
+            </div>
+            <div class="category-item glassmorphic" data-category="Other">
+              <ion-icon name="help-outline" class="category-icon"></ion-icon>
+              <p>Other (<span class="category-count">0</span>)</p>
+            </div>
+          </div>
+          <div id="category-items-display" class="glassmorphic">
+            <h3 id="category-display-title">All Lost & Found Items</h3>
+            <div class="items-inner" id="category-items-list"></div>
+            <div class="carousel-controls">
+              <button class="carousel-btn glass-button" id="prev-btn-cat">
+                ←
+              </button>
+              <button class="carousel-btn glass-button" id="next-btn-cat">
+                →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="dropoff-items-section" id="quick-dropoff">
+        <div class="dropoff-items-card glassmorphic">
+          <h2>Dropped-Off Items at Locations</h2>
+          <p class="info-text">
+            View items dropped off at designated spots for quick retrieval.
+          </p>
+          <div class="filter-sort-controls">
+            <select
+              id="dropoffSortSelect"
+              class="neumorphic-select"
+              aria-label="Sort Dropped-Off Items"
+            >
+              <option value="" disabled selected>Sort</option>
+              <option value="recent">Most Recent</option>
+              <option value="name">Item Name</option>
+              <option value="location">Drop-Off Location</option>
+            </select>
+            <button class="glass-button" id="quick-dropoff-btn">
+              Drop Off Item
+            </button>
+          </div>
+          <div id="dropoff-items-display" class="glassmorphic">
+            <h3 id="dropoff-display-title">Dropped-Off Items</h3>
+            <div class="items-inner" id="dropoff-items-list"></div>
+            <div class="carousel-controls">
+              <button class="carousel-btn glass-button" id="prev-btn-dropoff">
+                ←
+              </button>
+              <button class="carousel-btn glass-button" id="next-btn-dropoff">
+                →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="review-section">
+        <div class="review-card glassmorphic">
+          <div class="retrieval-carousel">
+            <div class="carousel-inner" id="review-carousel-inner"></div>
+          </div>
+          <div class="carousel-controls">
+            <button class="carousel-btn glass-button" id="prev-btn">←</button>
+            <button class="carousel-btn glass-button" id="next-btn">→</button>
+          </div>
+          <div class="carousel-dots" id="review-carousel-dots"></div>
+          <button class="glass-button" id="submit-testimonial-btn">
+            Share Recovery Story
+          </button>
+        </div>
+      </section>
+
+      <footer class="glassmorphic">
+        <p>© 2025 Trackback | <a href="#" id="about-link">About Us</a></p>
+      </footer>
+    </div>
+
+    <div class="overlay" id="lost-report-overlay">
+      <div class="overlay-content glassmorphic">
+        <span
+          class="close-btn"
+          onclick="closeOverlay('lost-report-overlay')"
+          aria-label="Close"
+          >✕</span
+        >
+        <h2>Report a Lost Item</h2>
+        <p class="info-text">
+          Report an item you’ve lost to help us find and return it to you.
+        </p>
+        <form id="lost-report-form">
+          <input
+            type="text"
+            name="posted_by"
+            placeholder="Your Name"
+            required
+          />
+          <input type="text" name="item" placeholder="Item Name" required />
+          <select
+            name="location"
+            required
+            class="neumorphic-select"
+            aria-label="Location Lost At"
+          >
+            <option value="" disabled selected>Where Was It Lost?</option>
+            <option value="Cotton Bhavan">Cotton Bhavan</option>
+            <option value="KL Rao Bhavan">KL Rao Bhavan</option>
+            <option value="Bill Gates Bhavan">Bill Gates Bhavan</option>
+            <option value="Visvesvaraya Bhavan">Visvesvaraya Bhavan</option>
+            <option value="CV Raman Bhavan">CV Raman Bhavan</option>
+            <option value="Ramanujan Bhavan">Ramanujan Bhavan</option>
+            <option value="Newton Bhavan">Newton Bhavan</option>
+            <option value="James Watt Bhavan">James Watt Bhavan</option>
+            <option value="Edison Bhavan">Edison Bhavan</option>
+            <option value="Abdul Kalam Bhavan">Abdul Kalam Bhavan</option>
+            <option value="Aditya Pharmacy">Aditya Pharmacy</option>
+            <option value="AGBS Bhavan">AGBS Bhavan</option>
+            <option value="Boys Hostel (A, B, C, D, E Blocks)">
+              Boys Hostel (A, B, C, D, E Blocks)
+            </option>
+            <option value="Hostel Canteen">Hostel Canteen</option>
+            <option value="Temples">Temples</option>
+            <option value="B.P.Ed Ground">B.P.Ed Ground</option>
+            <option value="Gallery">Gallery</option>
+            <option value="Ball Canteen 1">Ball Canteen 1</option>
+            <option value="Ball Canteen 2">Ball Canteen 2</option>
+            <option value="Black Polls">Black Polls</option>
+            <option value="KL Rao Ground">KL Rao Ground</option>
+            <option value="Pittapuram Ground">Pittapuram Ground</option>
+            <option value="Rajahmundry Ground">Rajahmundry Ground</option>
+            <option value="3rd Campus Canteen">3rd Campus Canteen</option>
+            <option value="Mango Garden">Mango Garden</option>
+            <option value="Girls Hostel (A, B, C, F Blocks)">
+              Girls Hostel (A, B, C, F Blocks)
+            </option>
+            <option value="Libraries">Libraries</option>
+            <option value="Edison Ground">Edison Ground</option>
+            <option value="Bill Gates Ground">Bill Gates Ground</option>
+          </select>
+          <select
+            name="category"
+            required
+            class="neumorphic-select"
+            aria-label="Category"
+          >
+            <option value="" disabled selected>Select Category</option>
+            <option value="Phones & Tablets">Phones & Tablets</option>
+            <option value="Bags">Bags</option>
+            <option value="Jewelry">Jewelry</option>
+            <option value="Watches">Watches</option>
+            <option value="Books">Books</option>
+            <option value="Documents">Documents</option>
+            <option value="Keys">Keys</option>
+            <option value="Toys">Toys</option>
+            <option value="Laptops">Laptops</option>
+            <option value="Fashion Accessories">Fashion Accessories</option>
+            <option value="Clothing & Shoes">Clothing & Shoes</option>
+            <option value="Sports Equipment">Sports Equipment</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="datetime-local" name="time" id="lost-time" required />
+          <textarea
+            name="description"
+            placeholder="Describe the Item (max 100 chars)"
+            rows="3"
+            maxlength="100"
+            required
+          ></textarea>
+          <div class="char-count" data-for="description">0/100</div>
+          <input
+            type="text"
+            name="verificationDetail"
+            placeholder="Unique Identifier (e.g., serial number, mark)"
+            required
+          />
+          <input
+            type="tel"
+            name="mobile"
+            placeholder="Your Contact Number (e.g., +1234567890)"
+            pattern="^\+?[1-9]\d{9,11}$"
+            maxlength="12"
+            required
+            title="Enter a valid contact number (10-12 digits, optional +)"
+          />
+          <input
+            type="file"
+            name="image"
+            id="lost-report-image"
+            accept="image/*"
+          />
+          <label for="lost-report-image" class="glass-file-button"
+            >Upload Photo</label
+          >
+          <div class="file-name" id="lost-report-file-name">No file chosen</div>
+          <button type="submit" class="glass-button">Submit Report</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="overlay" id="found-report-overlay">
+      <div class="overlay-content glassmorphic">
+        <span
+          class="close-btn"
+          onclick="closeOverlay('found-report-overlay')"
+          aria-label="Close"
+          >✕</span
+        >
+        <h2>Report a Found Item</h2>
+        <p class="info-text">
+          Report an item you’ve found to help return it to its owner.
+        </p>
+        <form id="found-report-form">
+          <input
+            type="text"
+            name="posted_by"
+            placeholder="Your Name"
+            required
+          />
+          <input type="text" name="item" placeholder="Item Name" required />
+          <select
+            name="location"
+            required
+            class="neumorphic-select"
+            aria-label="Location Found At"
+          >
+            <option value="" disabled selected>Where Was It Found?</option>
+            <option value="Cotton Bhavan">Cotton Bhavan</option>
+            <option value="KL Rao Bhavan">KL Rao Bhavan</option>
+            <option value="Bill Gates Bhavan">Bill Gates Bhavan</option>
+            <option value="Visvesvaraya Bhavan">Visvesvaraya Bhavan</option>
+            <option value="CV Raman Bhavan">CV Raman Bhavan</option>
+            <option value="Ramanujan Bhavan">Ramanujan Bhavan</option>
+            <option value="Newton Bhavan">Newton Bhavan</option>
+            <option value="James Watt Bhavan">James Watt Bhavan</option>
+            <option value="Edison Bhavan">Edison Bhavan</option>
+            <option value="Abdul Kalam Bhavan">Abdul Kalam Bhavan</option>
+            <option value="Aditya Pharmacy">Aditya Pharmacy</option>
+            <option value="AGBS Bhavan">AGBS Bhavan</option>
+            <option value="Boys Hostel (A, B, C, D, E Blocks)">
+              Boys Hostel (A, B, C, D, E Blocks)
+            </option>
+            <option value="Hostel Canteen">Hostel Canteen</option>
+            <option value="Temples">Temples</option>
+            <option value="B.P.Ed Ground">B.P.Ed Ground</option>
+            <option value="Gallery">Gallery</option>
+            <option value="Ball Canteen 1">Ball Canteen 1</option>
+            <option value="Ball Canteen 2">Ball Canteen 2</option>
+            <option value="Black Polls">Black Polls</option>
+            <option value="KL Rao Ground">KL Rao Ground</option>
+            <option value="Pittapuram Ground">Pittapuram Ground</option>
+            <option value="Rajahmundry Ground">Rajahmundry Ground</option>
+            <option value="3rd Campus Canteen">3rd Campus Canteen</option>
+            <option value="Mango Garden">Mango Garden</option>
+            <option value="Girls Hostel (A, B, C, F Blocks)">
+              Girls Hostel (A, B, C, F Blocks)
+            </option>
+            <option value="Libraries">Libraries</option>
+            <option value="Edison Ground">Edison Ground</option>
+            <option value="Bill Gates Ground">Bill Gates Ground</option>
+          </select>
+          <select
+            name="category"
+            required
+            class="neumorphic-select"
+            aria-label="Category"
+          >
+            <option value="" disabled selected>Select Category</option>
+            <option value="Phones & Tablets">Phones & Tablets</option>
+            <option value="Bags">Bags</option>
+            <option value="Jewelry">Jewelry</option>
+            <option value="Watches">Watches</option>
+            <option value="Books">Books</option>
+            <option value="Documents">Documents</option>
+            <option value="Keys">Keys</option>
+            <option value="Toys">Toys</option>
+            <option value="Laptops">Laptops</option>
+            <option value="Fashion Accessories">Fashion Accessories</option>
+            <option value="Clothing & Shoes">Clothing & Shoes</option>
+            <option value="Sports Equipment">Sports Equipment</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="datetime-local" name="time" id="found-time" required />
+          <textarea
+            name="description"
+            placeholder="Describe the Item (max 100 chars)"
+            rows="3"
+            maxlength="100"
+            required
+          ></textarea>
+          <div class="char-count" data-for="description">0/100</div>
+          <input
+            type="text"
+            name="verificationDetail"
+            placeholder="Unique Identifier (e.g., serial number, mark)"
+            required
+          />
+          <input
+            type="tel"
+            name="mobile"
+            placeholder="Your Contact Number (e.g., +1234567890)"
+            pattern="^\+?[1-9]\d{9,11}$"
+            maxlength="12"
+            required
+            title="Enter a valid contact number (10-12 digits, optional +)"
+          />
+          <input
+            type="file"
+            name="image"
+            id="found-report-image"
+            accept="image/*"
+          />
+          <label for="found-report-image" class="glass-file-button"
+            >Upload Photo</label
+          >
+          <div class="file-name" id="found-report-file-name">
+            No file chosen
+          </div>
+          <button type="submit" class="glass-button">Submit Report</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="overlay" id="quick-dropoff-overlay">
+      <div class="overlay-content glassmorphic">
+        <span
+          class="close-btn"
+          onclick="closeOverlay('quick-dropoff-overlay')"
+          aria-label="Close"
+          >✕</span
+        >
+        <h2>Quick Drop-Off</h2>
+        <p class="info-text">
+          Drop off a found item at a designated location for quick processing.
+        </p>
+        <form id="quick-dropoff-form">
+          <input
+            type="text"
+            name="posted_by"
+            placeholder="Your Name"
+            required
+          />
+          <input
+            type="text"
+            name="item"
+            placeholder="Item Name (e.g., Lost Wallet)"
+            required
+          />
+          <select
+            name="foundAt"
+            required
+            class="neumorphic-select"
+            aria-label="Found Location"
+          >
+            <option value="" disabled selected>Where Was It Found?</option>
+            <option value="Cotton Bhavan">Cotton Bhavan</option>
+            <option value="KL Rao Bhavan">KL Rao Bhavan</option>
+            <option value="Bill Gates Bhavan">Bill Gates Bhavan</option>
+            <option value="Visvesvaraya Bhavan">Visvesvaraya Bhavan</option>
+            <option value="CV Raman Bhavan">CV Raman Bhavan</option>
+            <option value="Ramanujan Bhavan">Ramanujan Bhavan</option>
+            <option value="Newton Bhavan">Newton Bhavan</option>
+            <option value="James Watt Bhavan">James Watt Bhavan</option>
+            <option value="Edison Bhavan">Edison Bhavan</option>
+            <option value="Abdul Kalam Bhavan">Abdul Kalam Bhavan</option>
+            <option value="Aditya Pharmacy">Aditya Pharmacy</option>
+            <option value="AGBS Bhavan">AGBS Bhavan</option>
+            <option value="Boys Hostel">Boys Hostel</option>
+            <option value="Hostel Canteen">Hostel Canteen</option>
+            <option value="Temples">Temples</option>
+            <option value="B.P.Ed Ground">B.P.Ed Ground</option>
+            <option value="Gallery">Gallery</option>
+            <option value="Ball Canteen 1">Ball Canteen 1</option>
+            <option value="Ball Canteen 2">Ball Canteen 2</option>
+            <option value="Black Polls">Black Polls</option>
+            <option value="KL Rao Ground">KL Rao Ground</option>
+            <option value="Pittapuram Ground">Pittapuram Ground</option>
+            <option value="Rajahmundry Ground">Rajahmundry Ground</option>
+            <option value="3rd Campus Canteen">3rd Campus Canteen</option>
+            <option value="Mango Garden">Mango Garden</option>
+            <option value="Girls Hostel">Girls Hostel</option>
+            <option value="Libraries">Libraries</option>
+            <option value="Edison Ground">Edison Ground</option>
+            <option value="Bill Gates Ground">Bill Gates Ground</option>
+          </select>
+          <label for="dropoff-time">Time Found:</label>
+          <input type="datetime-local" name="time" id="dropoff-time" required />
+          <select
+            name="dropoffLocation"
+            required
+            class="neumorphic-select"
+            aria-label="Drop-Off Location"
+          >
+            <option value="" disabled selected>Drop-Off Location</option>
+            <option value="Bill Gates Bhavan Reception">
+              Bill Gates Bhavan Reception
+            </option>
+            <option value="Ratan Tata Bhavan Office">
+              Ratan Tata Bhavan Office
+            </option>
+            <option value="Hostel Girls Reception">
+              Hostel Girls Reception
+            </option>
+            <option value="Hostel Boys Reception">Hostel Boys Reception</option>
+            <option value="Abdul Kalam Bhavan Reception">
+              Abdul Kalam Bhavan Reception
+            </option>
+          </select>
+          <textarea
+            name="description"
+            placeholder="Describe the Item (max 100 chars)"
+            rows="2"
+            maxlength="100"
+          ></textarea>
+          <div class="char-count" data-for="description">0/100</div>
+          <input
+            type="tel"
+            name="mobile"
+            placeholder="Your Contact Number (e.g., +1234567890)"
+            pattern="^\+?[1-9]\d{9,11}$"
+            maxlength="12"
+            required
+            title="Enter a valid contact number (10-12 digits, optional +)"
+          />
+          <input
+            type="file"
+            name="image"
+            id="quick-dropoff-image"
+            accept="image/*"
+          />
+          <label for="quick-dropoff-image" class="glass-file-button"
+            >Upload Photo</label
+          >
+          <div class="file-name" id="quick-dropoff-file-name">
+            No file chosen
+          </div>
+          <button type="submit" class="glass-button">Submit Drop-Off</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="overlay" id="welcome-overlay">
+      <div class="overlay-content glassmorphic">
+        <span
+          class="close-btn"
+          onclick="closeOverlay('welcome-overlay')"
+          aria-label="Close"
+          >✕</span
+        >
+        <h2>Welcome to Trackback!</h2>
+        <p>Find your lost items or help others recover theirs.</p>
+        <button
+          class="glass-button"
+          onclick="openOverlay('lost-report-overlay'); closeOverlay('welcome-overlay')"
+        >
+          Report Lost Item
+        </button>
+        <button
+          class="glass-button"
+          onclick="openOverlay('found-report-overlay'); closeOverlay('welcome-overlay')"
+        >
+          Report Found Item
+        </button>
+      </div>
+    </div>
+
+    <div class="overlay" id="testimonial-overlay">
+      <div class="overlay-content glassmorphic">
+        <span
+          class="close-btn"
+          onclick="closeOverlay('testimonial-overlay')"
+          aria-label="Close"
+          >✕</span
+        >
+        <h2>Share Your Recovery Story</h2>
+        <p class="info-text">
+          Tell us about your experience recovering a lost item.
+        </p>
+        <form id="testimonial-form">
+          <input
+            type="text"
+            name="posted_by"
+            placeholder="Your Name"
+            required
+          />
+          <input
+            type="text"
+            name="item"
+            placeholder="Item Retrieved (e.g., Lost Phone)"
+            required
+          />
+          <textarea
+            name="quote"
+            placeholder="Your Story (max 100 chars)"
+            rows="3"
+            maxlength="100"
+            required
+          ></textarea>
+          <div class="char-count" data-for="quote">0/100</div>
+          <input
+            type="tel"
+            name="mobile"
+            placeholder="Your Contact Number (e.g., +1234567890)"
+            pattern="^\+?[1-9]\d{9,11}$"
+            maxlength="12"
+            required
+            title="Enter a valid contact number (10-12 digits, optional +)"
+          />
+          <input
+            type="file"
+            name="image"
+            id="testimonial-image"
+            accept="image/*"
+            required
+          />
+          <label for="testimonial-image" class="glass-file-button"
+            >Upload Photo</label
+          >
+          <div class="file-name" id="testimonial-file-name">No file chosen</div>
+          <button type="submit" class="glass-button">Submit Story</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="overlay" id="about-overlay">
+      <div class="overlay-content glassmorphic">
+        <span
+          class="close-btn"
+          onclick="closeOverlay('about-overlay')"
+          aria-label="Close"
+          >✕</span
+        >
+        <h2>About Trackback</h2>
+        <h3>Privacy Policy</h3>
+        <p>
+          We prioritize your privacy. Your personal information is secure with
+          us.
+        </p>
+        <h3>Terms of Service</h3>
+        <p>Use Trackback responsibly. No misuse or spam is permitted!</p>
+      </div>
+    </div>
+
+    <div class="overlay" id="claim-overlay">
+      <div class="overlay-content glassmorphic">
+        <span
+          class="close-btn"
+          onclick="closeOverlay('claim-overlay')"
+          aria-label="Close"
+          >✕</span
+        >
+        <h2 id="claim-overlay-title">Claim a Found Item</h2>
+        <p class="info-text">
+          Claim or report an item to connect with its owner or finder.
+        </p>
+        <form id="claim-form">
+          <input type="text" name="name" placeholder="Your Name" required />
+          <input type="email" name="email" placeholder="Your Email" required />
+          <input
+            type="tel"
+            name="mobile"
+            placeholder="Your Contact Number (e.g., +1234567890)"
+            pattern="^\+?[1-9]\d{9,11}$"
+            maxlength="12"
+            required
+            title="Enter a valid contact number (10-12 digits, optional +)"
+          />
+          <textarea
+            name="message"
+            placeholder="Your Message (max 100 chars)"
+            rows="3"
+            maxlength="100"
+            required
+          ></textarea>
+          <div class="char-count" data-for="message">0/100</div>
+          <input
+            type="text"
+            name="verificationAnswer"
+            placeholder="Enter Verification Detail"
+            required
+          />
+          <input type="hidden" name="itemIndex" id="claim-item-index" />
+          <input type="hidden" name="action" id="claim-action" />
+          <input type="file" name="image" id="claim-image" accept="image/*" />
+          <label for="claim-image" class="glass-file-button"
+            >Upload Photo</label
+          >
+          <div class="file-name" id="claim-file-name">No file chosen</div>
+          <button type="submit" class="glass-button" id="claim-submit-btn">
+            Submit Claim
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="overlay" id="image-overlay">
+      <div class="overlay-content glassmorphic">
+        <span
+          class="close-btn"
+          onclick="closeOverlay('image-overlay')"
+          aria-label="Close"
+          >✕</span
+        >
+        <img id="enlarged-image" src="" alt="Item Image" loading="lazy" />
+        <div id="image-details"></div>
+      </div>
+    </div>
+
+    <div class="overlay" id="success-overlay">
+      <div class="overlay-content glassmorphic">
+        <span
+          class="close-btn"
+          onclick="closeOverlay('success-overlay')"
+          aria-label="Close"
+          >✕</span
+        >
+        <div class="success-message"></div>
+      </div>
+    </div>
+
+    <div class="overlay" id="signin-required-overlay">
+      <div class="overlay-content glassmorphic">
+        <span
+          class="close-btn"
+          onclick="closeOverlay('signin-required-overlay')"
+          aria-label="Close"
+          >✕</span
+        >
+        <h2>Sign In Required</h2>
+        <p>
+          Please sign in to report items, share stories, or manage your account.
+        </p>
+        <button
+          class="glass-button"
+          onclick="window.location.href='/SignIn.html'"
+        >
+          Sign In
+        </button>
+      </div>
+    </div>
+
+    <div class="loading-overlay" id="loading-overlay">
+      <div class="glassmorphic">Loading...</div>
+    </div>
+
+    <script src="/script.js" defer></script>
+  </body>
+</html>
